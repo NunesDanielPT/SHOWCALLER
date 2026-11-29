@@ -227,6 +227,29 @@ using (var rx = new UdpClient(18557))
 var mb = new MidiBinding { Type = 0x90, Channel = 0, Data1 = 60 };
 Check(mb.Matches(0x90, 60, 100) && !mb.Matches(0x90, 60, 0) && !mb.Matches(0x91, 60, 100), "midi binding");
 
+// ---------- Google Sheets ----------
+Check(SheetSync.ToCsvUrl("https://docs.google.com/spreadsheets/d/1AbC_d-9/edit#gid=123") == "https://docs.google.com/spreadsheets/d/1AbC_d-9/export?format=csv&gid=123", "sheets edit url");
+Check(SheetSync.ToCsvUrl("https://docs.google.com/spreadsheets/d/1AbC/edit?usp=sharing") == "https://docs.google.com/spreadsheets/d/1AbC/export?format=csv", "sheets share url");
+Check(SheetSync.ToCsvUrl("https://docs.google.com/spreadsheets/d/e/2PACX-1vX/pubhtml?gid=7&single=true") == "https://docs.google.com/spreadsheets/d/e/2PACX-1vX/pub?output=csv&gid=7", "sheets published url");
+{
+    var sh = Show.CreateNew(false);
+    var v1 = TableReader.ReadDelimited("Cue,Hora,Duração,Momento,Câmaras,Guião\n1,09:00,10,Abertura,Geral,Olá\n2,09:10,20,Keynote,Fechados,\n3,09:30,5,Fecho,,Adeus");
+    var r1 = SheetSync.Apply(sh, v1);
+    Check(r1.Added == 3 && sh.Cues.Count == 3, "sync first load");
+    var eng2 = new ShowEngine(sh);
+    eng2.GoTo(1);
+    var liveId = sh.Cues[1].Id;
+    // a folha muda: cue 2 altera o texto, entra a 2.5, sai a 3, e a 1 passa para o fim
+    var v2 = TableReader.ReadDelimited("Cue,Hora,Duração,Momento,Câmaras,Guião\n2,09:10,25,Keynote IA,Fechados + geral,\n2.5,09:35,5,Vídeo,,\n1,09:00,10,Abertura,Geral,Olá");
+    var rs2 = SheetSync.Apply(sh, v2);
+    Check(rs2.Added == 1 && rs2.Removed == 1 && rs2.Updated == 1, $"sync diff got +{rs2.Added} ~{rs2.Updated} -{rs2.Removed}");
+    Check(string.Join(",", sh.Cues.Select(c => c.Number)) == "2,2.5,1", "sync order " + string.Join(",", sh.Cues.Select(c => c.Number)));
+    Check(sh.Cues[0].Id == liveId && eng2.LiveCue?.Id == liveId && sh.Cues[0].Title == "Keynote IA", "live cue kept through sync");
+    Check(sh.Cues[0].Values[sh.FindDepartment("Câmaras")!.Id] == "Fechados + geral" && sh.Cues[0].Duration == TimeSpan.FromMinutes(25), "sync updated values");
+    var r3 = SheetSync.Apply(sh, v2);
+    Check(!r3.Changed, "sync no change");
+}
+
 // ---------- Alterações ----------
 var tracked = Show.CreateNew(false);
 tracked.Cues.Add(new Cue { Number = "1", Duration = TimeSpan.FromMinutes(1) });

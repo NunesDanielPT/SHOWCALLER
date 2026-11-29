@@ -112,6 +112,9 @@ public partial class MainWindow : Window
         _tracker = new ChangeTracker(show);
         _tracker.Changed += MarkDirty;
 
+        _lastSheetSig = "";
+        _lastSync = DateTime.MinValue;
+        UpdateSheetStatus();
         ShowNameBox.Text = show.Name;
         VenueBox.Text = show.Venue;
         DateBox.SelectedDate = show.Date;
@@ -683,6 +686,9 @@ public partial class MainWindow : Window
             _engine.Tick();
             UpdateLivePanel();
             if (_companion.IsRunning) _companion.Update(_engine.Hub.Get(OutputKeys.All));
+            if (_show.Source is not null && _show.SyncSeconds > 0 && !_syncing
+                && (DateTime.UtcNow - _lastSync).TotalSeconds >= _show.SyncSeconds)
+                _ = SyncSheetAsync(manual: false);
             Autosave();
         }
         catch (Exception ex) { App.Log("TICK", ex); }
@@ -755,6 +761,10 @@ public partial class MainWindow : Window
                 case Key.V: Paste_Click(this, e); e.Handled = true; return;
                 case Key.Return when !typing: InsertCue_Click(this, e); e.Handled = true; return;
             }
+        }
+        if (key == Key.F5 && mods == ModifierKeys.None)
+        {
+            _ = SyncSheetAsync(manual: true); e.Handled = true; return;
         }
         if (key == Key.Delete && mods == ModifierKeys.None && !typing && CueGrid.IsKeyboardFocusWithin)
         {
@@ -886,6 +896,106 @@ public partial class MainWindow : Window
 
     private void ScriptBigger_Click(object sender, RoutedEventArgs e) { S.ScriptFontSize = Math.Min(60, S.ScriptFontSize + 2); S.Save(); ApplyScriptPanel(); }
     private void ScriptSmaller_Click(object sender, RoutedEventArgs e) { S.ScriptFontSize = Math.Max(12, S.ScriptFontSize - 2); S.Save(); ApplyScriptPanel(); }
+
+    // ---------- Google Sheets / Excel ligado ----------
+
+    private bool _syncing;
+    private DateTime _lastSync = DateTime.MinValue;
+    private string _lastSheetSig = "";
+
+    private void Sheets_Click(object sender, RoutedEventArgs e)
+    {
+        CommitGridEdits();
+        bool hadSource = _show.Source is not null;
+        var choice = SheetsWindow.Show(this, _show);
+        if (choice == SheetsChoice.Cancel) return;
+        MarkDirty();
+        UpdateSheetStatus();
+        if (choice == SheetsChoice.Connect)
+        {
+            bool hasContent = _show.Cues.Any(c => c.Title.Length > 0 || c.Values.Data.Count > 0 || c.Script.Length > 0);
+            if (!hadSource && hasContent && Ui.Ask(this, Loc.T("sh.replace")) != MessageBoxResult.Yes) return;
+            _lastSheetSig = "";
+            _ = SyncSheetAsync(manual: true);
+        }
+    }
+
+    private void SheetsSync_Click(object sender, RoutedEventArgs e) => _ = SyncSheetAsync(manual: true);
+
+    private void SheetButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_show.Source is null) Sheets_Click(sender, e);
+        else _ = SyncSheetAsync(manual: true);
+    }
+
+    private void UpdateSheetStatus()
+    {
+        SheetButton.ToolTip = _show.Source is null ? Loc.T("sh.off") : $"{Loc.T("sh.status")}: {_show.Source}";
+        if (_show.Source is null) SheetStatus.Text = "";
+    }
+
+    /// <summary>Vai buscar a folha e aplica as diferenças. Automático: nunca interrompe uma edição em curso.</summary>
+    private async Task SyncSheetAsync(bool manual)
+    {
+        var source = _show.Source;
+        if (source is null)
+        {
+            if (manual) Sheets_Click(this, new RoutedEventArgs());
+            return;
+        }
+        if (_syncing) return;
+        if (!manual && Keyboard.FocusedElement is TextBox && CueGrid.IsKeyboardFocusWithin)
+        {
+            SheetStatus.Text = Loc.T("sh.skipEditing");
+            _lastSync = DateTime.UtcNow.AddSeconds(-Math.Max(0, _show.SyncSeconds - 5)); // tenta de novo daqui a 5 s
+            return;
+        }
+        _syncing = true;
+        _lastSync = DateTime.UtcNow;
+        SheetButton.IsEnabled = false;
+        try
+        {
+            var (rows, sig) = await SheetSync.FetchAsync(source);
+            if (!ReferenceEquals(source, _show.Source)) return; // mudou de evento entretanto
+            var time = DateTime.Now.ToString("HH:mm:ss");
+            if (sig == _lastSheetSig)
+            {
+                SheetStatus.Text = string.Format(Loc.T("sh.none"), time);
+                return;
+            }
+            if (manual) CommitGridEdits();
+            var res = SheetSync.Apply(_show, rows);
+            _lastSheetSig = sig;
+            if (res.NewDepartments.Count > 0)
+            {
+                BuildColumns();
+                _outputs.Apply(S, _show);
+            }
+            _engine.Update();
+            SheetStatus.Text = res.Changed
+                ? string.Format(Loc.T("sh.done"), res.Added, res.Updated, res.Removed, time)
+                : string.Format(Loc.T("sh.none"), time);
+            SheetStatus.Foreground = (Brush)FindResource("Dim");
+        }
+        catch (UnauthorizedAccessException)
+        {
+            SheetStatus.Text = "⚠ " + Loc.T("sh.notShared").Split('\n')[0];
+            SheetStatus.Foreground = (Brush)FindResource("Live");
+            if (manual) Ui.Error(this, Loc.T("sh.notShared"));
+        }
+        catch (Exception ex)
+        {
+            App.Log("SHEETS", ex);
+            SheetStatus.Text = "⚠ " + ex.GetBaseException().Message;
+            SheetStatus.Foreground = (Brush)FindResource("Live");
+            if (manual) Ui.Error(this, string.Format(Loc.T("sh.failed"), ex.GetBaseException().Message));
+        }
+        finally
+        {
+            _syncing = false;
+            SheetButton.IsEnabled = true;
+        }
+    }
 
     // ---------- Exemplo de Excel ----------
 

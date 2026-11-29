@@ -20,6 +20,9 @@
                 <MenuItem Header="{local:Tr m.paste}" InputGestureText="Ctrl+Shift+V" Click="Paste_Click"/>
                 <MenuItem Header="{local:Tr m.sampleExcel}" Click="SampleExcel_Click"/>
                 <Separator/>
+                <MenuItem Header="{local:Tr m.sheets}" Click="Sheets_Click"/>
+                <MenuItem Header="{local:Tr m.sheetsSync}" InputGestureText="F5" Click="SheetsSync_Click"/>
+                <Separator/>
                 <MenuItem Header="{local:Tr m.exportPdf}" InputGestureText="Ctrl+P" Click="ExportPdf_Click"/>
                 <Separator/>
                 <MenuItem Header="{local:Tr m.exit}" Click="Exit_Click"/>
@@ -149,6 +152,8 @@
                     <DatePicker x:Name="DateBox" Width="130" VerticalContentAlignment="Center"/>
                 </StackPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
+                    <TextBlock x:Name="SheetStatus" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="0,0,8,0" FontSize="12"/>
+                    <Button x:Name="SheetButton" Style="{StaticResource ToolButton}" Content="{local:Tr sh.button}" Click="SheetButton_Click" ToolTip="{local:Tr m.sheetsSync}" Margin="0,0,16,0"/>
                     <Button Style="{StaticResource ToolButton}" Content="＋ Cue" Click="AddCue_Click" ToolTip="{local:Tr m.addCue}"/>
                     <Button Style="{StaticResource ToolButton}" Content="⤒" Click="InsertCue_Click" ToolTip="{local:Tr m.insertCue}"/>
                     <Button Style="{StaticResource ToolButton}" Content="⧉" Click="DupCue_Click" ToolTip="{local:Tr m.dupCue}"/>

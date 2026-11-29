@@ -102,6 +102,16 @@ public static class Loc
         ["set.companionPort"] = "Porta OSC do Companion",
         ["set.companionHelp"] = "No Companion: Settings ▸ OSC ligado (porta 12321) e criar em Variables ▸ Custom Variables: sc_live_num, sc_live_title, sc_live_speaker, sc_next_num, sc_next_title, sc_remaining, sc_elapsed, sc_delay, sc_clock, sc_standby, sc_overrun. Nos botões usa $(custom:sc_live_title), etc.",
         ["live.script"] = "GUIÃO", ["live.nextScript"] = "A seguir",
+        ["m.sheets"] = "Ligar ao Google Sheets / Excel…", ["m.sheetsSync"] = "Atualizar da folha agora",
+        ["sh.title"] = "Google Sheets / Excel ligado", ["sh.url"] = "Link do Google Sheets (ou ficheiro Excel/CSV)",
+        ["sh.browse"] = "Escolher ficheiro…", ["sh.interval"] = "Atualizar automaticamente",
+        ["sh.manual"] = "Não (só com o botão ⟳ / F5)", ["sh.connect"] = "Ligar e atualizar agora", ["sh.disconnect"] = "Desligar",
+        ["sh.help"] = "Google Sheets: abre a folha ▸ Partilhar ▸ Acesso geral: \"Qualquer pessoa com o link\" (Leitor) ▸ Copiar link, e cola aqui. Se tiveres várias folhas (separadores), abre a que queres antes de copiar o link.\n\nA folha manda: cues novas entram, alteradas são atualizadas e apagadas saem. As cues são reconhecidas pela coluna Cue — usa-a para que a cue no ar nunca mude durante o evento. Edições feitas no SHOWCALLER às colunas que vêm da folha são substituídas na próxima atualização.",
+        ["sh.replace"] = "A folha vai substituir o alinhamento atual. Continuar?",
+        ["sh.notShared"] = "A folha não está partilhada.\n\nNo Google Sheets: Partilhar ▸ Acesso geral ▸ \"Qualquer pessoa com o link\" ▸ Leitor.",
+        ["sh.failed"] = "Não foi possível atualizar da folha:\n{0}", ["sh.none"] = "Folha: sem alterações · {0}",
+        ["sh.done"] = "Folha: +{0} ~{1} −{2} · {3}", ["sh.status"] = "Folha ligada", ["sh.off"] = "Sem folha ligada",
+        ["sh.button"] = "⟳ Folha", ["sh.skipEditing"] = "Folha: atualização adiada (a editar)",
 
         // definições
         ["set.title"] = "Definições", ["set.general"] = "Geral", ["set.language"] = "Idioma", ["set.languageRestart"] = "O idioma muda depois de reiniciar a app.",
@@ -137,9 +147,10 @@ public static class Loc
             "8. Ficheiro ▸ Exportar PDF cria uma folha de cues por departamento para imprimir.\n" +
             "9. Guião / cartão: escreve na coluna \"Guião\" o que o orador vai dizer. Quem chama as cues abre a vista do Show Caller (Saídas ▸ Abrir vista do Show Caller, ou http://IP:8080/caller num tablet) e vê o texto e o GO.\n" +
             "10. Excel: Ficheiro ▸ Exemplo de Excel para importar… cria um modelo com as colunas certas.\n" +
-            "11. Companion: botão com OSC para a porta 8000 (/showcaller/go). Para ver a cue nos botões, ativa \"Enviar estado para o Companion\" em Definições ▸ Rede.",
+            "11. Companion: botão com OSC para a porta 8000 (/showcaller/go). Para ver a cue nos botões, ativa \"Enviar estado para o Companion\" em Definições ▸ Rede.\n" +
+            "12. Google Sheets: Ficheiro ▸ Ligar ao Google Sheets / Excel… — a produção edita a folha e o SHOWCALLER atualiza sozinho (ou com ⟳ / F5).",
         ["whatsnew.text"] =
-            "1.1\n• Guião / cartão por cue e vista do Show Caller (browser, com PIN)\n• Variáveis no Companion (cue no ar, próxima, tempo)\n• Exemplo de Excel para importar\n• PDF de cartões para os apresentadores\n\n1.0\n• Alinhamento com cues e colunas por departamento\n• GO/BACK, no ar, próxima, contagem e atraso\n• Saídas HDMI e NDI por departamento\n" +
+            "1.2\n• Google Sheets (ou Excel) ligado: atualiza sozinho ou com o botão ⟳ / F5\n\n1.1\n• Guião / cartão por cue e vista do Show Caller (browser, com PIN)\n• Variáveis no Companion (cue no ar, próxima, tempo)\n• Exemplo de Excel para importar\n• PDF de cartões para os apresentadores\n\n1.0\n• Alinhamento com cues e colunas por departamento\n• GO/BACK, no ar, próxima, contagem e atraso\n• Saídas HDMI e NDI por departamento\n" +
             "• Vista web na rede\n• GO por OSC, MIDI e atalhos\n• Importar Excel/CSV e colar do Excel\n• Exportar PDF por departamento",
     };
 
@@ -209,6 +220,16 @@ public static class Loc
         ["set.companionPort"] = "Companion OSC port",
         ["set.companionHelp"] = "In Companion: Settings ▸ OSC enabled (port 12321) and create in Variables ▸ Custom Variables: sc_live_num, sc_live_title, sc_live_speaker, sc_next_num, sc_next_title, sc_remaining, sc_elapsed, sc_delay, sc_clock, sc_standby, sc_overrun. Use $(custom:sc_live_title) etc. on buttons.",
         ["live.script"] = "SCRIPT", ["live.nextScript"] = "Next",
+        ["m.sheets"] = "Link Google Sheets / Excel…", ["m.sheetsSync"] = "Update from sheet now",
+        ["sh.title"] = "Linked Google Sheets / Excel", ["sh.url"] = "Google Sheets link (or Excel/CSV file)",
+        ["sh.browse"] = "Choose file…", ["sh.interval"] = "Update automatically",
+        ["sh.manual"] = "No (only with the ⟳ button / F5)", ["sh.connect"] = "Link and update now", ["sh.disconnect"] = "Unlink",
+        ["sh.help"] = "Google Sheets: open the sheet ▸ Share ▸ General access: \"Anyone with the link\" (Viewer) ▸ Copy link, and paste it here. If there are several tabs, open the one you want before copying the link.\n\nThe sheet is in charge: new cues come in, changed ones are updated and deleted ones go away. Cues are matched by the Cue column — use it so the cue on air never changes during the event. Edits made in SHOWCALLER to columns that come from the sheet are replaced on the next update.",
+        ["sh.replace"] = "The sheet will replace the current rundown. Continue?",
+        ["sh.notShared"] = "The sheet is not shared.\n\nIn Google Sheets: Share ▸ General access ▸ \"Anyone with the link\" ▸ Viewer.",
+        ["sh.failed"] = "Could not update from the sheet:\n{0}", ["sh.none"] = "Sheet: no changes · {0}",
+        ["sh.done"] = "Sheet: +{0} ~{1} −{2} · {3}", ["sh.status"] = "Sheet linked", ["sh.off"] = "No linked sheet",
+        ["sh.button"] = "⟳ Sheet", ["sh.skipEditing"] = "Sheet: update postponed (editing)",
 
         ["set.title"] = "Settings", ["set.general"] = "General", ["set.language"] = "Language", ["set.languageRestart"] = "Language changes after restarting the app.",
         ["set.standby"] = "Show STANDBY when remaining (seconds)", ["set.upcoming"] = "\"Up next\" cues on outputs",
@@ -240,9 +261,10 @@ public static class Loc
             "8. File ▸ Export PDF creates a cue sheet per department for printing.\n" +
             "9. Script / card: write what the speaker will say in the \"Script\" column. The show caller opens the Show Caller view (Outputs ▸ Open Show Caller view, or http://IP:8080/caller on a tablet) to see the text and GO.\n" +
             "10. Excel: File ▸ Sample Excel to import… creates a template with the right columns.\n" +
-            "11. Companion: an OSC button to port 8000 (/showcaller/go). To show the cue on buttons, enable \"Send state to Companion\" in Settings ▸ Network.",
+            "11. Companion: an OSC button to port 8000 (/showcaller/go). To show the cue on buttons, enable \"Send state to Companion\" in Settings ▸ Network.\n" +
+            "12. Google Sheets: File ▸ Link Google Sheets / Excel… — production edits the sheet and SHOWCALLER updates by itself (or with ⟳ / F5).",
         ["whatsnew.text"] =
-            "1.1\n• Script / card per cue and Show Caller view (browser, with PIN)\n• Companion variables (cue on air, next, time)\n• Sample Excel to import\n• Card PDF for presenters\n\n1.0\n• Rundown with cues and per-department columns\n• GO/BACK, on air, next, countdown and delay\n• HDMI and NDI outputs per department\n" +
+            "1.2\n• Linked Google Sheets (or Excel): updates by itself or with the ⟳ button / F5\n\n1.1\n• Script / card per cue and Show Caller view (browser, with PIN)\n• Companion variables (cue on air, next, time)\n• Sample Excel to import\n• Card PDF for presenters\n\n1.0\n• Rundown with cues and per-department columns\n• GO/BACK, on air, next, countdown and delay\n• HDMI and NDI outputs per department\n" +
             "• Web view on the network\n• GO via OSC, MIDI and shortcuts\n• Import Excel/CSV and paste from Excel\n• Export PDF per department",
     };
 }

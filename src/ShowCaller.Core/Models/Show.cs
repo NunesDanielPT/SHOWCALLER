@@ -18,6 +18,11 @@ public sealed class Show : Observable
     [JsonPropertyName("venue")] public string Venue { get => _venue; set => Set(ref _venue, value ?? ""); }
     [JsonPropertyName("date")] public DateTime? Date { get => _date; set => Set(ref _date, value); }
 
+    /// <summary>Folha ligada (Google Sheets ou ficheiro Excel/CSV) de onde o alinhamento é atualizado.</summary>
+    [JsonPropertyName("source")] public string? Source { get; set; }
+    /// <summary>Atualizar automaticamente a cada N segundos (0 = só com o botão).</summary>
+    [JsonPropertyName("syncSeconds")] public int SyncSeconds { get; set; }
+
     [JsonPropertyName("departments")]
     public ObservableCollection<Department> Departments { get; set; } = new();
 

@@ -25,6 +25,9 @@ No evento carregas **GO**, e cada departamento vê, no seu ecrã, o que está **
   - **MIDI**: aprende qualquer nota, CC ou program change para o GO e o BACK
   - **Atalhos configuráveis** (Espaço = GO, Backspace = BACK, F11 = ligar/desligar as saídas)
 - **Importar** o alinhamento do cliente a partir de Excel (.xlsx) ou CSV, ou **colar diretamente** do Excel ou do Google Sheets. Os cabeçalhos são reconhecidos em PT e EN, e as colunas desconhecidas passam a ser departamentos
+- **Google Sheets (ou Excel) ligado**: a produção edita a folha e o SHOWCALLER atualiza sozinho (10 s a 5 min) ou com ⟳ / F5, sem mexer na cue que está no ar
+- **Guião / cartão** por cue e **vista do Show Caller** (`http://IP:8080/caller`): o texto de quem fala, a próxima cue com o standby de cada departamento e o GO (com PIN)
+- **Companion**: GO por OSC e variáveis `$(custom:sc_live_title)`, `$(custom:sc_remaining)`… para mostrar a cue nos botões
 - **Exportar PDF**: uma folha de cues por departamento, e uma geral
 - **Seguro**: gravação atómica com `.bak`, cópia de segurança automática, recuperação ao abrir, e nenhum erro fecha a app a meio de um evento (os erros ficam em `%AppData%\SHOWCALLER\showcaller.log`)
 - PT/EN, instalador com escolha de idioma, atualizações automáticas a partir das Releases
