@@ -142,7 +142,7 @@ public partial class DeptView : UserControl
             };
             var sp = new StackPanel();
             sp.Children.Add(new TextBlock { Text = l.Name.ToUpperInvariant(), FontSize = nameSize * 0.8, Foreground = Dim, FontWeight = FontWeights.SemiBold });
-            sp.Children.Add(new TextBlock { Text = l.Value, FontSize = valueSize, FontWeight = FontWeights.Bold, TextWrapping = TextWrapping.Wrap, MaxHeight = valueSize * 2.6, TextTrimming = TextTrimming.CharacterEllipsis });
+            sp.Children.Add(new TextBlock { Text = l.Value, FontSize = valueSize, FontWeight = FontWeights.Bold, TextWrapping = TextWrapping.Wrap, MaxHeight = valueSize * 2.9, TextTrimming = TextTrimming.CharacterEllipsis });
             b.Child = sp;
             depts.Children.Add(b);
         }
