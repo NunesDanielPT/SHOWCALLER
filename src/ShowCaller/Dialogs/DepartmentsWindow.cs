@@ -39,9 +39,9 @@ internal static class DepartmentsWindow
                 var name = Box(d.Name);
                 name.TextChanged += (_, _) => { d.Name = name.Text; changed = true; };
 
-                var up = Button("▲", (_, _) => { if (i > 0) { show.Departments.Move(i, i - 1); changed = true; Rebuild(); } }, 32);
-                var down = Button("▼", (_, _) => { if (i < show.Departments.Count - 1) { show.Departments.Move(i, i + 1); changed = true; Rebuild(); } }, 32);
-                var del = Button(T("dep.remove"), (_, _) =>
+                var up = Btn("▲", (_, _) => { if (i > 0) { show.Departments.Move(i, i - 1); changed = true; Rebuild(); } }, 32);
+                var down = Btn("▼", (_, _) => { if (i < show.Departments.Count - 1) { show.Departments.Move(i, i + 1); changed = true; Rebuild(); } }, 32);
+                var del = Btn(T("dep.remove"), (_, _) =>
                 {
                     if (Ask(win, string.Format(T("dep.removeConfirm"), d.Name)) != MessageBoxResult.Yes) return;
                     foreach (var cue in show.Cues) cue.Values.Remove(d.Id);
@@ -67,7 +67,7 @@ internal static class DepartmentsWindow
         }
         Rebuild();
 
-        var add = Button("+ " + T("dep.add"), (_, _) =>
+        var add = Btn("+ " + T("dep.add"), (_, _) =>
         {
             show.Departments.Add(new Department
             {
@@ -77,7 +77,7 @@ internal static class DepartmentsWindow
             changed = true;
             Rebuild();
         }, 120);
-        var close = Button(T("common.close"), (_, _) => win.Close());
+        var close = Btn(T("common.close"), (_, _) => win.Close());
         close.IsDefault = true;
         win.Content = Layout(Scroll(list), Footer(add, close));
         win.ShowDialog();

@@ -113,13 +113,13 @@ internal static class ImportWindow
         BuildColumns();
         RefreshPreview();
 
-        var ok = Button(T("imp.ok"), (_, _) =>
+        var ok = Btn(T("imp.ok"), (_, _) =>
         {
             result = ShowImporter.Import(rows, show, cols, hasHeader);
             win.DialogResult = true;
         }, 110);
         ok.IsDefault = true;
-        var cancel = Button(T("imp.cancel"), (_, _) => win.DialogResult = false);
+        var cancel = Btn(T("imp.cancel"), (_, _) => win.DialogResult = false);
         cancel.IsCancel = true;
 
         win.Content = Layout(root, Footer(ok, cancel));

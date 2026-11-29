@@ -93,7 +93,7 @@ internal static class SettingsWindow
         {
             var value = Text(get()?.ToString() ?? "—", 13, bold: true);
             value.Width = 180;
-            var learn = Button(T("set.learn"), (_, _) =>
+            var learn = Btn(T("set.learn"), (_, _) =>
             {
                 value.Text = T("set.learning");
                 hooks.SetMidiListener((status, d1, d2) => win.Dispatcher.InvokeAsync(() =>
@@ -107,7 +107,7 @@ internal static class SettingsWindow
                     hooks.SetMidiListener(null);
                 }));
             });
-            var clear = Button(T("set.clear"), (_, _) => { set(null); value.Text = "—"; });
+            var clear = Btn(T("set.clear"), (_, _) => { set(null); value.Text = "—"; });
             midi.Children.Add(Row(label, HStack(value, learn, clear)));
             return learn;
         }
@@ -120,7 +120,7 @@ internal static class SettingsWindow
         var outs = VStack();
         outs.Children.Add(Text(T("out.ndiInfo"), 13));
         outs.Children.Add(new Border { Height = 10 });
-        outs.Children.Add(HStack(Button(T("m.manageOutputs"), (_, _) => hooks.OpenOutputs(), 220)));
+        outs.Children.Add(HStack(Btn(T("m.manageOutputs"), (_, _) => hooks.OpenOutputs(), 220)));
         AddTab("set.outputs", outs);
 
         // ---------- Atalhos ----------
@@ -146,7 +146,7 @@ internal static class SettingsWindow
             capturing = null;
         };
         sc.Children.Add(new Border { Height = 10 });
-        sc.Children.Add(Button("↺ " + (Loc.English ? "Defaults" : "Repor de origem"), (_, _) =>
+        sc.Children.Add(Btn("↺ " + (Loc.English ? "Defaults" : "Repor de origem"), (_, _) =>
         {
             shortcuts = AppSettings.DefaultShortcuts();
             int i = 0;
@@ -163,7 +163,7 @@ internal static class SettingsWindow
         upd.Children.Add(Text("SHOWCALLER " + UpdateChecker.CurrentVersionText, 14, bold: true));
         var checkOn = Check(T("set.checkUpdates"), s.CheckUpdatesOnStartup);
         upd.Children.Add(checkOn);
-        upd.Children.Add(HStack(Button(T("set.checkNow"), async (_, _) => await hooks.CheckUpdates(), 160)));
+        upd.Children.Add(HStack(Btn(T("set.checkNow"), async (_, _) => await hooks.CheckUpdates(), 160)));
         AddTab("set.updates", upd);
 
         // ---------- Como usar / Novidades / Sobre ----------
@@ -194,7 +194,7 @@ internal static class SettingsWindow
         // ---------- Aplicar ----------
         static int Int(TextBox b, int def, int min, int max) => int.TryParse(b.Text.Trim(), out var v) ? Math.Clamp(v, min, max) : def;
 
-        var apply = Button(T("set.apply"), (_, _) =>
+        var apply = Btn(T("set.apply"), (_, _) =>
         {
             s.Language = lang.SelectedItem is ComboBoxItem { Tag: string l } ? l : "pt";
             s.StandbySeconds = Int(standby, 30, 0, 600);
@@ -215,7 +215,7 @@ internal static class SettingsWindow
             s.Save();
             applied = true;
         }, 100);
-        var close = Button(T("common.close"), (_, _) => win.Close());
+        var close = Btn(T("common.close"), (_, _) => win.Close());
         close.IsCancel = true;
         win.Closed += (_, _) => hooks.SetMidiListener(null);
 

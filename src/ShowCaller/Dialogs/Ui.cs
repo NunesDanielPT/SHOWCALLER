@@ -32,7 +32,7 @@ internal static class Ui
         return t;
     }
 
-    public static Button Button(string text, RoutedEventHandler click, double minWidth = 90)
+    public static Button Btn(string text, RoutedEventHandler click, double minWidth = 90)
     {
         var b = new Button { Content = text, MinWidth = minWidth, Margin = new Thickness(0, 0, 8, 0) };
         b.Click += click;

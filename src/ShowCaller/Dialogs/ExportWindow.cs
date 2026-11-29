@@ -30,7 +30,7 @@ internal static class ExportWindow
             checks.Add((c, d.Id));
         }
 
-        var export = Button("PDF", (_, _) =>
+        var export = Btn("PDF", (_, _) =>
         {
             var dlg = new OpenFolderDialog { Title = "SHOWCALLER · PDF" };
             if (lastFolder is not null && Directory.Exists(lastFolder)) dlg.InitialDirectory = lastFolder;
@@ -54,7 +54,7 @@ internal static class ExportWindow
             }
         }, 110);
         export.IsDefault = true;
-        var cancel = Button(T("common.cancel"), (_, _) => win.Close());
+        var cancel = Btn(T("common.cancel"), (_, _) => win.Close());
         cancel.IsCancel = true;
         win.Content = Layout(Scroll(body), Footer(export, cancel));
         win.ShowDialog();

@@ -95,7 +95,7 @@ internal static class OutputsWindow
                 ndiName.ToolTip = OutputManager.DefaultNdiName(cfg.Department);
 
                 var enabled = new CheckBox { IsChecked = cfg.Enabled, HorizontalAlignment = HorizontalAlignment.Center };
-                var remove = Button(T("out.remove"), (_, _) => { outputs.Remove(cfg); Rebuild(); }, 80);
+                var remove = Btn(T("out.remove"), (_, _) => { outputs.Remove(cfg); Rebuild(); }, 80);
 
                 void Sync()
                 {
@@ -121,20 +121,20 @@ internal static class OutputsWindow
         }
         Rebuild();
 
-        var add = Button("+ " + T("out.add"), (_, _) =>
+        var add = Btn("+ " + T("out.add"), (_, _) =>
         {
             outputs.Add(new OutputConfig { Kind = OutputKind.Ndi, Department = OutputKeys.All });
             Rebuild();
         }, 130);
-        var allNdi = Button(T("m.ndiAll"), (_, _) =>
+        var allNdi = Btn(T("m.ndiAll"), (_, _) =>
         {
             foreach (var d in deptNames)
                 if (!outputs.Any(o => o.Kind == OutputKind.Ndi && string.Equals(o.Department, d, StringComparison.OrdinalIgnoreCase)))
                     outputs.Add(new OutputConfig { Kind = OutputKind.Ndi, Department = d });
             Rebuild();
         }, 220);
-        var identify = Button(T("out.identify"), (_, _) => OutputManager.IdentifyScreens(), 130);
-        var apply = Button(T("set.apply"), (_, _) =>
+        var identify = Btn(T("out.identify"), (_, _) => OutputManager.IdentifyScreens(), 130);
+        var apply = Btn(T("set.apply"), (_, _) =>
         {
             settings.Outputs = outputs;
             if (res.SelectedItem is string r && r.Split('x') is [var w, var h] && int.TryParse(w, out var wi) && int.TryParse(h, out var hi))
@@ -145,7 +145,7 @@ internal static class OutputsWindow
             win.Close();
         }, 100);
         apply.IsDefault = true;
-        var cancel = Button(T("common.cancel"), (_, _) => win.Close());
+        var cancel = Btn(T("common.cancel"), (_, _) => win.Close());
         cancel.IsCancel = true;
 
         win.Content = Layout(body, Footer(add, allNdi, identify, apply, cancel));
