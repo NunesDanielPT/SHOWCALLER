@@ -44,7 +44,7 @@ internal static class OutputsWindow
 
         var header = new Grid { Margin = new Thickness(0, 0, 0, 4) };
         var list = new StackPanel();
-        foreach (var w in new[] { 90.0, 200, 300, 250, 70, 90 })
+        foreach (var w in new[] { 90.0, 190, 270, 220, 60, 100 })
         {
             header.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(w) });
         }
@@ -71,7 +71,7 @@ internal static class OutputsWindow
             {
                 var cfg = o;
                 var g = new Grid { Margin = new Thickness(0, 3, 0, 3) };
-                foreach (var w in new[] { 90.0, 200, 300, 250, 70, 90 })
+                foreach (var w in new[] { 90.0, 190, 270, 220, 60, 100 })
                     g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(w) });
 
                 var kind = new ComboBox { Margin = new Thickness(0, 0, 8, 0) };
