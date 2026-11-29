@@ -97,7 +97,7 @@
                 <!-- PRÓXIMA + A SEGUIR -->
                 <Grid Grid.Column="2">
                     <Grid.RowDefinitions>
-                        <RowDefinition Height="1.5*"/>
+                        <RowDefinition Height="1.9*"/>
                         <RowDefinition Height="30"/>
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
@@ -125,7 +125,7 @@
                                     </Viewbox>
                                 </Border>
                                 <Viewbox Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left" VerticalAlignment="Top">
-                                <UniformGrid x:Name="NextDepts" Columns="1" Width="560"/>
+                                <UniformGrid x:Name="NextDepts" Columns="2" Width="760"/>
                             </Viewbox>
                             </Grid>
                             <TextBlock x:Name="NextWhen" Grid.Row="4" FontSize="32" Foreground="{StaticResource DimText}"/>

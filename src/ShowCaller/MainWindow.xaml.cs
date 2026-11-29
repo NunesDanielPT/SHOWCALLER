@@ -163,6 +163,7 @@ public partial class MainWindow : Window
 
         _deltaStyle = new Style(typeof(TextBlock), _wrapStyle);
         _deltaStyle.Setters.Add(new Setter(TextBlock.FontFamilyProperty, new FontFamily("Consolas")));
+        _deltaStyle.Setters.Add(new Setter(TextBlock.TextWrappingProperty, TextWrapping.NoWrap));
         var late = new DataTrigger { Binding = new Binding(nameof(Cue.DeltaSign)), Value = 1 };
         late.Setters.Add(new Setter(TextBlock.ForegroundProperty, FindResource("Live")));
         var early = new DataTrigger { Binding = new Binding(nameof(Cue.DeltaSign)), Value = -1 };
@@ -196,7 +197,7 @@ public partial class MainWindow : Window
         cols.Add(TextCol(Loc.T("col.cue"), nameof(Cue.Number), 60, style: _boldStyle));
         cols.Add(TextCol(Loc.T("col.start"), nameof(Cue.PlannedStartText), 64));
         cols.Add(TextCol(Loc.T("col.projected"), nameof(Cue.ProjectedText), 72, readOnly: true, style: _dimStyle));
-        cols.Add(TextCol("Δ", nameof(Cue.DeltaText), 66, readOnly: true, style: _deltaStyle));
+        cols.Add(TextCol("Δ", nameof(Cue.DeltaText), 84, readOnly: true, style: _deltaStyle));
         cols.Add(TextCol(Loc.T("col.duration"), nameof(Cue.DurationText), 72));
         var titleCol = TextCol(Loc.T("col.title"), nameof(Cue.Title), 2.2, GridUnitType.Star);
         titleCol.MinWidth = 180;
