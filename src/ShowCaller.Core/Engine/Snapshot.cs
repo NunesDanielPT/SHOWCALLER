@@ -19,7 +19,8 @@ public sealed record CueInfo(
     int DeltaSign,
     string DurationText,
     string Instruction,
-    IReadOnlyList<DeptLine> Departments);
+    IReadOnlyList<DeptLine> Departments,
+    string Script = "");
 
 /// <summary>
 /// Fotografia imutável do estado do espetáculo para uma saída (departamento ou geral).

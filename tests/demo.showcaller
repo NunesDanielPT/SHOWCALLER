@@ -3,114 +3,153 @@
   "version": 1,
   "name": "Congresso Nacional de Engenharia 2026",
   "venue": "Centro de Congressos de Lisboa",
-  "date": "2026-11-29T00:00:00+00:00",
+  "date": "2026-12-01T00:00:00",
   "departments": [
     {
-      "id": "cc9a5aea7d98",
+      "id": "a20e6a3ad4d4",
       "name": "C\u00E2maras",
       "color": "#4FA3FF"
     },
     {
-      "id": "05d200ebeb81",
+      "id": "23123f07b6c3",
       "name": "Som",
       "color": "#FFB020"
     },
     {
-      "id": "4df43177a7b6",
+      "id": "edc4abbb9060",
       "name": "V\u00EDdeo",
       "color": "#3DDC84"
     },
     {
-      "id": "9b540dbc3bbf",
+      "id": "c22a6856a359",
       "name": "Luz",
       "color": "#FF5C8A"
     },
     {
-      "id": "4c0aaeb1bf5f",
+      "id": "e68bce8f8822",
       "name": "Palco",
       "color": "#B07CFF"
     }
   ],
   "cues": [
     {
-      "id": "ed425399684e494d96a867eeede2ac90",
-      "number": "16",
+      "id": "e81f434e51864025b265dcf283805004",
+      "number": "1",
       "title": "Entrada dos convidados",
       "speaker": "",
       "notes": "",
+      "script": "",
       "plannedStart": "09:00:00",
       "duration": "00:10:00",
       "autoFollow": false,
       "values": {
-        "cc9a5aea7d98": "Plano geral da sala",
-        "05d200ebeb81": "M\u00FAsica ambiente",
-        "4df43177a7b6": "Loop institucional",
-        "9b540dbc3bbf": "Luz de sala 100%"
+        "a20e6a3ad4d4": "Plano geral da sala",
+        "23123f07b6c3": "M\u00FAsica ambiente",
+        "edc4abbb9060": "Loop institucional",
+        "c22a6856a359": "Luz de sala 100%"
       }
     },
     {
-      "id": "3f762550d7254c32ae1fbe7c0d1b0b2e",
-      "number": "17",
+      "id": "795e24fc87c64536ac7a7ab03a418e16",
+      "number": "2",
+      "title": "Abertura \u2014 voz off",
+      "speaker": "Locutor",
+      "notes": "Come\u00E7a quando a sala estiver sentada",
+      "script": "Senhoras e senhores, muito bom dia.\nBem-vindos ao Congresso Nacional de Engenharia 2026.\nPedimos que desliguem os telem\u00F3veis.\nPara abrir a sess\u00E3o, recebemos o Presidente, Dr. Ant\u00F3nio Silva.",
+      "plannedStart": "09:10:00",
+      "duration": "00:05:00",
+      "autoFollow": false,
+      "values": {
+        "a20e6a3ad4d4": "Geral lento para o palco",
+        "23123f07b6c3": "Micro do locutor (cabine)",
+        "edc4abbb9060": "Gen\u00E9rico de abertura",
+        "c22a6856a359": "Baixar sala, frontal de palco"
+      }
+    },
+    {
+      "id": "1893b27d05544ea28d3e4c303a33c0e0",
+      "number": "3",
       "title": "Abertura de sess\u00E3o",
       "speaker": "Dr. Ant\u00F3nio Silva",
-      "notes": "",
-      "plannedStart": "09:10:00",
+      "notes": "Deixa de sa\u00EDda: \u0022primeira oradora\u0022",
+      "script": "Boa tarde a todos.\n\u00C9 com enorme prazer que abro esta edi\u00E7\u00E3o\u2026\n(fala livre)\nTermina com: \u0022Deixo-vos com a nossa primeira oradora.\u0022",
+      "plannedStart": "09:15:00",
       "duration": "00:15:00",
       "autoFollow": false,
       "values": {
-        "cc9a5aea7d98": "Planos fechados no p\u00FAlpito",
-        "05d200ebeb81": "2 micros lapela",
-        "4df43177a7b6": "PowerPoint em PiP",
-        "9b540dbc3bbf": "Luz frontal de palco",
-        "4c0aaeb1bf5f": "P\u00FAlpito ao centro"
+        "a20e6a3ad4d4": "Planos fechados no p\u00FAlpito",
+        "23123f07b6c3": "2 micros lapela",
+        "edc4abbb9060": "PowerPoint em PiP",
+        "c22a6856a359": "Luz frontal de palco",
+        "e68bce8f8822": "P\u00FAlpito ao centro"
       }
     },
     {
-      "id": "775fca88085a441ebaf3e30166becbb8",
-      "number": "18",
+      "id": "a6829df5e1124c868347ca4926727e07",
+      "number": "4",
       "title": "Keynote: Engenharia e IA",
       "speaker": "Eng.\u00AA Marta Costa",
       "notes": "",
-      "plannedStart": "09:25:00",
+      "script": "(apresenta\u00E7\u00E3o com slides \u2014 ver gui\u00E3o pr\u00F3prio)",
+      "plannedStart": "09:30:00",
       "duration": "00:30:00",
       "autoFollow": false,
       "values": {
-        "cc9a5aea7d98": "Plano m\u00E9dio \u002B geral alternado",
-        "05d200ebeb81": "Headset",
-        "4df43177a7b6": "Slides em ecr\u00E3 inteiro",
-        "9b540dbc3bbf": "Frontal \u002B contraluz azul"
+        "a20e6a3ad4d4": "Plano m\u00E9dio \u002B geral alternado",
+        "23123f07b6c3": "Headset",
+        "edc4abbb9060": "Slides em ecr\u00E3 inteiro",
+        "c22a6856a359": "Frontal \u002B contraluz azul"
       }
     },
     {
-      "id": "0ba1c5fcfa5942d6bf6e1b543f561489",
-      "number": "19",
+      "id": "9de0abc5496d4bde8df2b2d6b7ab5887",
+      "number": "5",
       "title": "Painel de debate",
-      "speaker": "4 oradores",
+      "speaker": "4 oradores \u002B moderador",
       "notes": "",
-      "plannedStart": "09:55:00",
+      "script": "Moderador apresenta os convidados:\n1. \u2026\n2. \u2026\n3. \u2026\n4. \u2026",
+      "plannedStart": "10:00:00",
       "duration": "00:40:00",
       "autoFollow": false,
       "values": {
-        "cc9a5aea7d98": "C\u00E2mara 2 e 3 em planos individuais",
-        "05d200ebeb81": "4 micros de m\u00E3o",
-        "4df43177a7b6": "Nomes em or\u00E1culo",
-        "9b540dbc3bbf": "Palco a 80%",
-        "4c0aaeb1bf5f": "4 cadeiras \u002B mesa"
+        "a20e6a3ad4d4": "C\u00E2m 2 e 3 em planos individuais",
+        "23123f07b6c3": "4 micros de m\u00E3o \u002B moderador",
+        "edc4abbb9060": "Nomes em or\u00E1culo",
+        "c22a6856a359": "Palco a 80%",
+        "e68bce8f8822": "4 cadeiras \u002B mesa"
       }
     },
     {
-      "id": "6d215a443987417c942480a965a1b8d0",
-      "number": "20",
+      "id": "9a52bf3913094b46b9470c255f9e6701",
+      "number": "6",
       "title": "Coffee break",
       "speaker": "",
       "notes": "",
-      "plannedStart": "10:35:00",
+      "script": "Fazemos agora uma pausa de 20 minutos.\nRetomamos \u00E0s 11h00.",
+      "plannedStart": "10:40:00",
       "duration": "00:20:00",
       "autoFollow": false,
       "values": {
-        "05d200ebeb81": "M\u00FAsica ambiente",
-        "4df43177a7b6": "Loop patrocinadores",
-        "9b540dbc3bbf": "Luz de sala"
+        "23123f07b6c3": "M\u00FAsica ambiente",
+        "edc4abbb9060": "Loop patrocinadores \u002B contagem",
+        "c22a6856a359": "Luz de sala"
+      }
+    },
+    {
+      "id": "372e45596ce145c19cace7499dd80165",
+      "number": "7",
+      "title": "Regresso e encerramento",
+      "speaker": "Locutor",
+      "notes": "",
+      "script": "Obrigado a todos.\nAt\u00E9 \u00E0 pr\u00F3xima edi\u00E7\u00E3o!",
+      "plannedStart": "11:00:00",
+      "duration": "00:05:00",
+      "autoFollow": false,
+      "values": {
+        "a20e6a3ad4d4": "Geral",
+        "23123f07b6c3": "Micro do locutor",
+        "edc4abbb9060": "Gen\u00E9rico de fecho",
+        "c22a6856a359": "Sala 100%"
       }
     }
   ]

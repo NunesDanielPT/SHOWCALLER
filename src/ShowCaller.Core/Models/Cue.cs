@@ -12,6 +12,7 @@ public sealed class Cue : Observable
     private string _title = "";
     private string _speaker = "";
     private string _notes = "";
+    private string _script = "";
     private TimeSpan? _plannedStart;
     private TimeSpan _duration = TimeSpan.FromMinutes(5);
     private bool _autoFollow;
@@ -33,6 +34,10 @@ public sealed class Cue : Observable
 
     [JsonPropertyName("notes")]
     public string Notes { get => _notes; set => Set(ref _notes, value ?? ""); }
+
+    /// <summary>Guião / cartão: o que o orador ou apresentador vai dizer neste momento.</summary>
+    [JsonPropertyName("script")]
+    public string Script { get => _script; set => Set(ref _script, value ?? ""); }
 
     /// <summary>Hora prevista no alinhamento (hora do dia). Opcional.</summary>
     [JsonPropertyName("plannedStart")]
@@ -114,7 +119,7 @@ public sealed class Cue : Observable
     {
         var c = new Cue
         {
-            Number = Number, Title = Title, Speaker = Speaker, Notes = Notes,
+            Number = Number, Title = Title, Speaker = Speaker, Notes = Notes, Script = Script,
             PlannedStart = PlannedStart, Duration = Duration, AutoFollow = AutoFollow
         };
         c.Values = Values.Clone();

@@ -31,6 +31,7 @@ public partial class MainWindow : Window
     private readonly WebServer _web;
     private readonly OscServer _osc = new();
     private readonly MidiInput _midi = new();
+    private readonly CompanionFeedback _companion = new();
     private readonly DispatcherTimer _timer;
     private ChangeTracker? _tracker;
     private string? _filePath;
@@ -76,6 +77,8 @@ public partial class MainWindow : Window
 
         BuildRecentMenu();
         UpdateTitle();
+        ApplyScriptPanel();
+        CueGrid.SelectionChanged += (_, _) => UpdateScriptPanel();
     }
 
     private async Task OnLoadedAsync()
@@ -137,7 +140,7 @@ public partial class MainWindow : Window
         Title = $"SHOWCALLER — {name}{(_dirty ? " *" : "")}";
     }
 
-    private Style? _wrapStyle, _editStyle, _dimStyle, _boldStyle, _deltaStyle;
+    private Style? _wrapStyle, _editStyle, _dimStyle, _boldStyle, _deltaStyle, _scriptStyle, _scriptEditStyle;
 
     private void BuildStyles()
     {
@@ -153,6 +156,17 @@ public partial class MainWindow : Window
         _editStyle.Setters.Add(new Setter(TextBox.BorderThicknessProperty, new Thickness(0)));
         _editStyle.Setters.Add(new Setter(TextBox.PaddingProperty, new Thickness(0)));
         _editStyle.Setters.Add(new Setter(TextBox.TextWrappingProperty, TextWrapping.Wrap));
+
+        // guião: mostra até 3 linhas na tabela; ao editar, Enter muda de linha (sai com Tab ou clicando fora)
+        _scriptStyle = new Style(typeof(TextBlock), _wrapStyle);
+        _scriptStyle.Setters.Add(new Setter(TextBlock.MaxHeightProperty, 62.0));
+        _scriptStyle.Setters.Add(new Setter(TextBlock.TextTrimmingProperty, TextTrimming.CharacterEllipsis));
+        _scriptStyle.Setters.Add(new Setter(TextBlock.FontStyleProperty, FontStyles.Italic));
+        _scriptEditStyle = new Style(typeof(TextBox), _editStyle);
+        _scriptEditStyle.Setters.Add(new Setter(TextBox.AcceptsReturnProperty, true));
+        _scriptEditStyle.Setters.Add(new Setter(TextBox.MinHeightProperty, 80.0));
+        _scriptEditStyle.Setters.Add(new Setter(TextBox.MaxHeightProperty, 240.0));
+        _scriptEditStyle.Setters.Add(new Setter(ScrollViewer.VerticalScrollBarVisibilityProperty, ScrollBarVisibility.Auto));
 
         _dimStyle = new Style(typeof(TextBlock), _wrapStyle);
         _dimStyle.Setters.Add(new Setter(TextBlock.ForegroundProperty, FindResource("Dim")));
@@ -205,6 +219,10 @@ public partial class MainWindow : Window
         var speakerCol = TextCol(Loc.T("col.speaker"), nameof(Cue.Speaker), 1.1, GridUnitType.Star);
         speakerCol.MinWidth = 120;
         cols.Add(speakerCol);
+        var scriptCol = TextCol(Loc.T("col.script"), nameof(Cue.Script), 1.8, GridUnitType.Star, style: _scriptStyle);
+        scriptCol.MinWidth = 160;
+        scriptCol.EditingElementStyle = _scriptEditStyle;
+        cols.Add(scriptCol);
 
         foreach (var d in _show.Departments)
         {
@@ -380,6 +398,7 @@ public partial class MainWindow : Window
         try { _outputs.Dispose(); } catch { }
         try { _osc.Dispose(); } catch { }
         try { _midi.Dispose(); } catch { }
+        try { _companion.Dispose(); } catch { }
         try { _web.StopAsync().Wait(2000); } catch { }
         S.Save();
     }
@@ -660,6 +679,7 @@ public partial class MainWindow : Window
         {
             _engine.Tick();
             UpdateLivePanel();
+            if (_companion.IsRunning) _companion.Update(_engine.Hub.Get(OutputKeys.All));
             Autosave();
         }
         catch (Exception ex) { App.Log("TICK", ex); }
@@ -689,9 +709,12 @@ public partial class MainWindow : Window
         DelayText.Text = s.ShowDelay.Length > 0 ? $"{Loc.T("live.delay")} {s.ShowDelay}" : "";
         DelayText.Foreground = (Brush)FindResource(s.ShowDelaySign > 0 ? "Live" : s.ShowDelaySign < 0 ? "Ok" : "Dim");
 
+        UpdateScriptPanel();
+
         if (s.GoSequence != _lastSeq)
         {
             _lastSeq = s.GoSequence;
+            ScriptScroll.ScrollToTop();
             GoButton.Content = next is null && live is not null ? (Loc.English ? "END ■" : "FIM ■") : "GO ▶";
         }
     }
@@ -810,6 +833,80 @@ public partial class MainWindow : Window
     }
 
     private void OpenWeb_Click(object sender, RoutedEventArgs e) => OpenUrl(WebUrl());
+    private void OpenCaller_Click(object sender, RoutedEventArgs e) => OpenUrl(WebUrl() + "caller");
+
+    // ---------- Guião ao lado da tabela ----------
+
+    private string _scriptShownKey = "";
+
+    private void UpdateScriptPanel()
+    {
+        if (ScriptPanel.Visibility != Visibility.Visible) return;
+        // durante o espetáculo: cue no ar; antes de começar: a selecionada (ou a primeira)
+        var cue = _engine.LiveCue ?? SelectedCues().FirstOrDefault() ?? _engine.NextCue;
+        var next = cue is null ? null : _show.Cues.ElementAtOrDefault(_show.Cues.IndexOf(cue) + 1);
+        var key = cue is null ? "" : cue.Id + "|" + cue.Script + "|" + cue.Title + "|" + cue.Number;
+        if (key != _scriptShownKey)
+        {
+            bool sameCue = cue is not null && _scriptShownKey.StartsWith(cue.Id + "|");
+            _scriptShownKey = key;
+            ScriptCueTitle.Text = cue is null ? "" : $"{cue.Number}  {cue.Title}" + (cue.Speaker.Length > 0 ? $" — {cue.Speaker}" : "");
+            ScriptText.Text = cue is null || cue.Script.Length == 0 ? Loc.T("out.noScript") : cue.Script;
+            ScriptText.Foreground = (Brush)FindResource(cue is null || cue.Script.Length == 0 ? "Dim" : "Text");
+            if (!sameCue) ScriptScroll.ScrollToTop();
+        }
+        ScriptHeader.Text = Loc.T("live.script") + (_engine.LiveCue is not null ? " · " + Loc.T("live.onAir") : "");
+        NextScriptHeader.Text = next is null ? "" : $"{Loc.T("live.nextScript")}: {next.Number} {next.Title}";
+        NextScriptText.Text = next?.Script ?? "";
+    }
+
+    private void ApplyScriptPanel()
+    {
+        bool on = S.ShowScriptPanel;
+        ScriptPanel.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
+        ScriptSplitter.Visibility = ScriptPanel.Visibility;
+        ScriptSplitCol.Width = new GridLength(on ? 8 : 0);
+        ScriptCol.Width = on ? new GridLength(380) : new GridLength(0);
+        ScriptPanelMenu.IsChecked = on;
+        ScriptText.FontSize = Math.Clamp(S.ScriptFontSize, 12, 60);
+        ScriptText.LineHeight = ScriptText.FontSize * 1.35;
+        _scriptShownKey = "";
+        UpdateScriptPanel();
+    }
+
+    private void ScriptPanel_Click(object sender, RoutedEventArgs e)
+    {
+        S.ShowScriptPanel = !S.ShowScriptPanel;
+        S.Save();
+        ApplyScriptPanel();
+    }
+
+    private void ScriptBigger_Click(object sender, RoutedEventArgs e) { S.ScriptFontSize = Math.Min(60, S.ScriptFontSize + 2); S.Save(); ApplyScriptPanel(); }
+    private void ScriptSmaller_Click(object sender, RoutedEventArgs e) { S.ScriptFontSize = Math.Max(12, S.ScriptFontSize - 2); S.Save(); ApplyScriptPanel(); }
+
+    // ---------- Exemplo de Excel ----------
+
+    private void SampleExcel_Click(object sender, RoutedEventArgs e)
+    {
+        var dlg = new SaveFileDialog
+        {
+            Filter = "Excel (*.xlsx)|*.xlsx",
+            FileName = Loc.English ? "showcaller-sample-event.xlsx" : "showcaller-exemplo-evento.xlsx",
+        };
+        if (dlg.ShowDialog(this) != true) return;
+        try
+        {
+            using (var src = typeof(MainWindow).Assembly.GetManifestResourceStream("ShowCaller.exemplo-evento.xlsx"))
+            using (var dst = File.Create(dlg.FileName))
+                src!.CopyTo(dst);
+            OpenUrl(dlg.FileName);
+        }
+        catch (Exception ex)
+        {
+            App.Log("SAMPLE", ex);
+            Ui.Error(this, ex.Message);
+        }
+    }
     private void StatusWeb_Click(object sender, MouseButtonEventArgs e) { if (_web.IsRunning) OpenUrl(WebUrl()); }
 
     private static void OpenUrl(string url)
@@ -825,6 +922,8 @@ public partial class MainWindow : Window
         var bind = BindAddress();
 
         _web.AllowRemoteControl = S.WebAllowControl;
+        _web.CallerPin = S.CallerPin ?? "";
+        if (S.CompanionEnabled) _companion.Start(S.CompanionHost, S.CompanionPort); else _companion.Stop();
         if (S.WebEnabled)
         {
             if (!_web.IsRunning || _web.Port != S.WebPort) await _web.StartAsync(S.WebPort, bind);
@@ -851,8 +950,9 @@ public partial class MainWindow : Window
             : S.WebEnabled && _web.LastError is { } we ? "Web: ⚠ " + we : Loc.T("status.webOff");
         StatusOsc.Text = _osc.IsRunning ? string.Format(Loc.T("status.osc"), "UDP " + _osc.Port)
             : S.OscEnabled && _osc.LastError is { } oe ? "OSC: ⚠ " + oe : Loc.T("status.oscOff");
-        StatusMidi.Text = _midi.IsOpen ? string.Format(Loc.T("status.midi"), _midi.DeviceName)
-            : S.MidiDevice.Length > 0 ? "MIDI: ⚠ " + S.MidiDevice : Loc.T("status.midiOff");
+        if (_companion.IsRunning) StatusMidi.ToolTip = $"Companion: {S.CompanionHost}:{S.CompanionPort}";
+        StatusMidi.Text = (_companion.IsRunning ? "Companion ✓ · " : "") + (_midi.IsOpen ? string.Format(Loc.T("status.midi"), _midi.DeviceName)
+            : S.MidiDevice.Length > 0 ? "MIDI: ⚠ " + S.MidiDevice : Loc.T("status.midiOff"));
     }
 
     private DispatcherTimer? _statusTimer;

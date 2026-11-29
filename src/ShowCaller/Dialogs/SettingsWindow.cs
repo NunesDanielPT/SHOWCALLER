@@ -68,6 +68,8 @@ internal static class SettingsWindow
         net.Children.Add(Row(T("set.webPort"), webPort));
         var webCtl = Check(T("set.webControl"), s.WebAllowControl);
         net.Children.Add(webCtl);
+        var pinBox = Box(s.CallerPin ?? "", 120); pinBox.HorizontalAlignment = HorizontalAlignment.Left;
+        net.Children.Add(Row(T("set.callerPin"), pinBox));
         var sep = new Border { Height = 1, Margin = new Thickness(0, 14, 0, 14) };
         sep.SetResourceReference(Border.BackgroundProperty, "Line");
         net.Children.Add(sep);
@@ -76,6 +78,17 @@ internal static class SettingsWindow
         var oscPort = Box(s.OscPort.ToString(), 90); oscPort.HorizontalAlignment = HorizontalAlignment.Left;
         net.Children.Add(Row(T("set.oscPort"), oscPort));
         net.Children.Add(Text(T("set.oscHelp"), 12, dim: true));
+        var sep2 = new Border { Height = 1, Margin = new Thickness(0, 14, 0, 14) };
+        sep2.SetResourceReference(Border.BackgroundProperty, "Line");
+        net.Children.Add(sep2);
+        var compOn = Check(T("set.companion"), s.CompanionEnabled);
+        net.Children.Add(compOn);
+        var compHost = Box(s.CompanionHost, 160); compHost.HorizontalAlignment = HorizontalAlignment.Left;
+        net.Children.Add(Row(T("set.companionHost"), compHost));
+        var compPort = Box(s.CompanionPort.ToString(), 90); compPort.HorizontalAlignment = HorizontalAlignment.Left;
+        net.Children.Add(Row(T("set.companionPort"), compPort));
+        var compHelp = Text(T("set.companionHelp"), 12, dim: true);
+        net.Children.Add(compHelp);
         AddTab("set.network", net);
 
         // ---------- MIDI ----------
@@ -205,6 +218,10 @@ internal static class SettingsWindow
             s.WebEnabled = webOn.IsChecked == true;
             s.WebPort = Int(webPort, 8080, 1, 65535);
             s.WebAllowControl = webCtl.IsChecked == true;
+            s.CallerPin = pinBox.Text.Trim();
+            s.CompanionEnabled = compOn.IsChecked == true;
+            s.CompanionHost = compHost.Text.Trim().Length > 0 ? compHost.Text.Trim() : "127.0.0.1";
+            s.CompanionPort = Int(compPort, 12321, 1, 65535);
             s.OscEnabled = oscOn.IsChecked == true;
             s.OscPort = Int(oscPort, 8000, 1, 65535);
             s.MidiDevice = dev.SelectedItem is ComboBoxItem { Tag: string m } ? m : "";

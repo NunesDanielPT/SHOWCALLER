@@ -60,6 +60,12 @@ public sealed class AppSettings
     public bool WebEnabled { get; set; } = true;
     public int WebPort { get; set; } = 8080;
     public bool WebAllowControl { get; set; }
+    /// <summary>PIN pedido na vista do Show Caller (browser) antes de deixar fazer GO/BACK. Vazio = sem PIN.</summary>
+    public string CallerPin { get; set; } = "";
+    /// <summary>Enviar o estado (cue no ar, próxima, tempo) para variáveis do Companion por OSC.</summary>
+    public bool CompanionEnabled { get; set; }
+    public string CompanionHost { get; set; } = "127.0.0.1";
+    public int CompanionPort { get; set; } = 12321;
     public bool OscEnabled { get; set; } = true;
     public int OscPort { get; set; } = 8000;
 
@@ -71,6 +77,8 @@ public sealed class AppSettings
     public int NdiHeight { get; set; } = 1080;
     public int NdiFps { get; set; } = 10;
     public bool OutputsOn { get; set; } = true;
+    public bool ShowScriptPanel { get; set; } = true;
+    public double ScriptFontSize { get; set; } = 22;
     public List<OutputConfig> Outputs { get; set; } = new();
 
     /// <summary>Nome da tecla WPF (System.Windows.Input.Key) + modificadores, ex.: "Space", "Ctrl+G".</summary>

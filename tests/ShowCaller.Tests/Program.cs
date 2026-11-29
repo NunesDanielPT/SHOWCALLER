@@ -110,6 +110,13 @@ var camT = target.FindDepartment("câmaras")!;
 Check(res.Cues[0].Values[camT.Id] == "Plano geral", "dept value mapped to existing dept");
 Check(res.Cues[0].Number == "1" && res.Cues[2].Number == "3", "auto numbering");
 
+var csvScript = "Cue;Momento;Guião;Câmaras\n1;Abertura;\"Boa tarde a todos.\nSejam bem-vindos.\";Geral\n";
+var rs = TableReader.ReadDelimited(csvScript);
+var cs = ShowImporter.GuessColumns(rs, Show.CreateNew(false), out var hs);
+Check(cs[2].Role == ColumnRole.Script, "script column detected");
+var ress = ShowImporter.Import(rs, Show.CreateNew(false), cs, hs);
+Check(ress.Cues[0].Script == "Boa tarde a todos.\nSejam bem-vindos.", "multi-line script imported");
+
 var tsv = "9:00\tAbertura\t5\n9:05\tPainel\t30";
 var r2 = TableReader.ReadDelimited(tsv);
 var c2 = ShowImporter.GuessColumns(r2, target, out var h2);
@@ -175,6 +182,20 @@ using (var http = new HttpClient())
     web.Command += a => webCmd = a;
     post = await http.PostAsync("http://127.0.0.1:18556/api/cmd/go", null);
     Check(post.IsSuccessStatusCode && webCmd?.Command == RemoteCommand.Go, "web control allowed");
+    web.CallerPin = "4321";
+    webCmd = null;
+    post = await http.PostAsync("http://127.0.0.1:18556/api/cmd/go", null);
+    Check((int)post.StatusCode == 401 && webCmd is null, "web control needs PIN");
+    var req = new HttpRequestMessage(HttpMethod.Post, "http://127.0.0.1:18556/api/cmd/go");
+    req.Headers.Add("X-Pin", "4321");
+    post = await http.SendAsync(req);
+    Check(post.IsSuccessStatusCode && webCmd?.Command == RemoteCommand.Go, "web control with PIN");
+    var callerPage = await http.GetStringAsync("http://127.0.0.1:18556/caller");
+    Check(callerPage.Contains("SHOW") && callerPage.Contains("/api/caller"), "caller page");
+    var callerJson = await http.GetStringAsync("http://127.0.0.1:18556/api/caller");
+    Check(callerJson.Contains("\"pinRequired\":true") && callerJson.Contains("\"script\""), "caller json");
+    var deptJson = await http.GetStringAsync("http://127.0.0.1:18556/api/state/" + cam.Id);
+    Check(deptJson.Contains("\"control\":false"), "department views never control");
 }
 await web.StopAsync();
 
@@ -183,6 +204,23 @@ using (var doc = System.Text.Json.JsonDocument.Parse("""{"tag_name":"v1.0.7","bo
 {
     Check(UpdateChecker.Parse(doc.RootElement, new Version(1, 0, 6, 0)) is { InstallerName: "SHOWCALLER-Setup-1.0.7.exe" }, "update newer");
     Check(UpdateChecker.Parse(doc.RootElement, new Version(1, 0, 7, 0)) is null, "update same");
+}
+
+// ---------- Companion ----------
+var cv = CompanionFeedback.Values(eng.Hub.Get(OutputKeys.All));
+Check(cv.Count == CompanionFeedback.VariableNames.Length && cv.ContainsKey("sc_live_title"), "companion variables");
+var cm = OscParser.Parse(OscParser.Encode("/custom-variable/sc_live_title/value", "Abertura de sessão"));
+Check(cm[0].Address == "/custom-variable/sc_live_title/value" && (string)cm[0].Args[0] == "Abertura de sessão", "companion osc message");
+using (var rx = new UdpClient(18557))
+{
+    var cf = new CompanionFeedback();
+    cf.Start("127.0.0.1", 18557);
+    cf.Update(eng.Hub.Get(OutputKeys.All));
+    rx.Client.ReceiveTimeout = 2000;
+    var ep = new System.Net.IPEndPoint(System.Net.IPAddress.Any, 0);
+    var got1 = OscParser.Parse(rx.Receive(ref ep));
+    Check(got1.Count == 1 && got1[0].Address.StartsWith("/custom-variable/sc_"), "companion feedback sent over udp");
+    cf.Stop();
 }
 
 // ---------- MIDI ----------

@@ -30,6 +30,11 @@ internal static class ExportWindow
             checks.Add((c, d.Id));
         }
 
+        var script = Check(T("exp.script"), true);
+        script.Margin = new Thickness(0, 12, 0, 4);
+        body.Children.Add(script);
+        checks.Add((script, "script"));
+
         var export = Btn("PDF", (_, _) =>
         {
             var dlg = new OpenFolderDialog { Title = "SHOWCALLER · PDF" };
@@ -41,7 +46,7 @@ internal static class ExportWindow
             win.Cursor = System.Windows.Input.Cursors.Wait;
             foreach (var (box, key) in checks.Where(c => c.box.IsChecked == true))
             {
-                try { done.Add(PdfExporter.Export(show, key, folder)); }
+                try { done.Add(key == "script" ? PdfExporter.ExportScript(show, folder) : PdfExporter.Export(show, key, folder)); }
                 catch (Exception ex) { errors.Add(ex.Message); App.Log("PDF", ex); }
             }
             win.Cursor = null;

@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>SHOW CALLER</title>
+<style>
+  :root { --bg:#0B0D10; --card:#14181E; --line:#252B34; --text:#F2F4F7; --dim:#8A94A3;
+          --live:#FF3B3B; --next:#FFB020; --ok:#3DDC84; --fs:34px; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html,body { height:100%; background:var(--bg); color:var(--text);
+              font-family:"Segoe UI", system-ui, -apple-system, Roboto, sans-serif; overflow:hidden; }
+  body { display:flex; flex-direction:column; padding:14px; gap:12px; }
+  header { display:flex; align-items:center; gap:16px; }
+  .brand { font-weight:900; letter-spacing:.14em; font-size:20px; }
+  .brand b { color:var(--live); }
+  .show { color:var(--dim); font-size:16px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .sp { flex:1; }
+  .clock { font-size:30px; font-weight:800; font-variant-numeric:tabular-nums; }
+  .delay { font-size:22px; font-weight:800; font-variant-numeric:tabular-nums; min-width:110px; text-align:right; }
+  .late { color:var(--live); } .early { color:var(--ok); }
+  main { flex:1; display:grid; grid-template-columns: 1.6fr 1fr; gap:12px; min-height:0; }
+  .card { background:var(--card); border:2px solid var(--line); border-radius:14px; padding:14px 18px; min-height:0;
+          display:flex; flex-direction:column; gap:8px; overflow:hidden; }
+  .pill { align-self:flex-start; font-weight:900; font-size:13px; letter-spacing:.12em; padding:3px 10px; border-radius:6px; }
+  .live { border-color:var(--live); }
+  .live .pill { background:var(--live); color:#fff; }
+  .next .pill { background:var(--next); color:#000; }
+  .next.standby { border-color:var(--next); animation:pulse 1s infinite; }
+  @keyframes pulse { 50% { box-shadow:0 0 0 6px rgba(255,176,32,.3); } }
+  .row { display:flex; align-items:baseline; gap:14px; }
+  .num { font-size:54px; font-weight:900; line-height:1; font-variant-numeric:tabular-nums; }
+  .title { font-size:26px; font-weight:800; line-height:1.15; }
+  .speaker { color:var(--dim); font-size:18px; }
+  .timer { display:flex; align-items:center; gap:16px; }
+  .remain { font-size:56px; font-weight:900; font-variant-numeric:tabular-nums; line-height:1; }
+  .remain.over { color:var(--live); } .remain.stb { color:var(--next); }
+  .prog { flex:1; height:10px; background:var(--line); border-radius:6px; overflow:hidden; }
+  .prog i { display:block; height:100%; width:0; background:var(--ok); transition:width .4s linear; }
+  .prog.over i { background:var(--live); }
+  .scripthead { display:flex; align-items:center; gap:8px; color:var(--dim); font-size:13px; letter-spacing:.12em; font-weight:800; margin-top:4px; }
+  .scripthead button { background:var(--line); color:var(--text); border:0; border-radius:6px; padding:4px 10px; font-weight:800; cursor:pointer; }
+  .script { flex:1; overflow:auto; font-size:var(--fs); line-height:1.35; white-space:pre-wrap; padding:6px 2px 40px;
+            border-top:1px solid var(--line); }
+  .script.empty { color:var(--dim); font-style:italic; font-size:20px; }
+  .side { display:flex; flex-direction:column; gap:12px; min-height:0; }
+  .next { flex:1.5; }
+  .next .num { font-size:40px; } .next .title { font-size:21px; }
+  .when { color:var(--dim); font-size:15px; }
+  .depts { display:flex; flex-direction:column; gap:6px; overflow:auto; }
+  .dl { border-left:5px solid; padding:2px 10px; }
+  .dl b { display:block; font-size:12px; color:var(--dim); text-transform:uppercase; letter-spacing:.06em; }
+  .dl span { font-size:17px; font-weight:700; }
+  .nscript { color:var(--dim); font-size:16px; white-space:pre-wrap; max-height:5.5em; overflow:hidden; border-top:1px solid var(--line); padding-top:6px; }
+  .up { flex:1; }
+  .up h3 { font-size:13px; color:var(--dim); letter-spacing:.12em; }
+  .ui { display:flex; gap:10px; align-items:baseline; padding:5px 0; border-top:1px solid var(--line); }
+  .ui .n { font-weight:900; min-width:40px; } .ui .t { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .ui .x { color:var(--dim); font-variant-numeric:tabular-nums; }
+  footer { display:flex; gap:12px; }
+  footer button { border:0; border-radius:12px; font-weight:900; cursor:pointer; touch-action:manipulation; }
+  .back { flex:1; font-size:22px; padding:18px; background:var(--line); color:var(--text); }
+  .go { flex:3; font-size:40px; padding:18px; background:var(--ok); color:#06140C; }
+  .go:active, .back:active { filter:brightness(.8); }
+  .ro { color:var(--dim); font-size:15px; text-align:center; flex:1; padding:10px; }
+  .off { position:fixed; top:8px; right:8px; background:var(--live); padding:3px 10px; border-radius:6px; font-size:13px; display:none; }
+  .modal { position:fixed; inset:0; background:rgba(0,0,0,.75); display:none; align-items:center; justify-content:center; }
+  .modal div { background:var(--card); border:2px solid var(--line); border-radius:14px; padding:24px; display:flex; flex-direction:column; gap:12px; min-width:280px; }
+  .modal input { font-size:28px; padding:8px; text-align:center; background:var(--bg); color:var(--text); border:2px solid var(--line); border-radius:8px; letter-spacing:.3em; }
+  .modal button { font-size:18px; padding:10px; border:0; border-radius:8px; background:var(--ok); font-weight:800; }
+  @media (max-width: 900px) { main { grid-template-columns:1fr; overflow:auto; } .side { min-height:600px; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">SHOW<b>●</b>CALLER</div>
+  <div class="show" id="show"></div>
+  <div class="sp"></div>
+  <div class="delay" id="delay"></div>
+  <div class="clock" id="clock">--:--:--</div>
+</header>
+<main>
+  <section class="card live">
+    <div class="pill" id="lLive">NO AR</div>
+    <div class="row"><div class="num" id="lNum">—</div><div class="title" id="lTitle"></div></div>
+    <div class="speaker" id="lSpeaker"></div>
+    <div class="timer"><div class="remain" id="remain"></div><div class="prog" id="prog"><i id="progI"></i></div><div class="when" id="elapsed"></div></div>
+    <div class="scripthead"><span id="lScript">CARTÃO / GUIÃO</span><span class="sp"></span>
+      <button id="fsMinus">A−</button><button id="fsPlus">A+</button></div>
+    <div class="script" id="script"></div>
+  </section>
+  <div class="side">
+    <section class="card next" id="nextCard">
+      <div class="pill" id="lNext">PRÓXIMA</div>
+      <div class="row"><div class="num" id="nNum">—</div><div class="title" id="nTitle"></div></div>
+      <div class="speaker" id="nSpeaker"></div>
+      <div class="when" id="nWhen"></div>
+      <div class="depts" id="nDepts"></div>
+      <div class="nscript" id="nScript"></div>
+    </section>
+    <section class="card up"><h3 id="lUp">A SEGUIR</h3><div id="upList"></div></section>
+  </div>
+</main>
+<footer id="foot">
+  <button class="back" id="bBack">◀ BACK</button>
+  <button class="go" id="bGo">GO ▶</button>
+</footer>
+<div class="modal" id="pinBox"><div>
+  <b>PIN</b>
+  <input id="pin" type="password" inputmode="numeric" autocomplete="off">
+  <button id="pinOk">OK</button>
+</div></div>
+<div class="off" id="offline">offline</div>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => (s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const store = { get(k){ try { return localStorage.getItem(k); } catch { return null; } },
+                set(k,v){ try { localStorage.setItem(k,v); } catch {} } };
+let fs = parseInt(store.get('sc_fs') || '34', 10);
+let pin = store.get('sc_pin') || '';
+let lastLive = null, control = false, pinRequired = false, busy = false;
+
+function applyFs() { document.documentElement.style.setProperty('--fs', fs + 'px'); store.set('sc_fs', String(fs)); }
+$('fsMinus').onclick = () => { fs = Math.max(16, fs - 4); applyFs(); };
+$('fsPlus').onclick = () => { fs = Math.min(90, fs + 4); applyFs(); };
+applyFs();
+
+function render(d) {
+  const s = d.snapshot, L = d.labels || {};
+  control = d.control; pinRequired = d.pinRequired;
+  $('show').textContent = s.showName || '';
+  $('clock').textContent = s.clock;
+  const dl = $('delay');
+  dl.textContent = s.showDelay ? `${L.delay || 'Atraso'} ${s.showDelay}` : '';
+  dl.className = 'delay ' + (s.showDelaySign > 0 ? 'late' : s.showDelaySign < 0 ? 'early' : '');
+  $('lLive').textContent = L.onAir || 'NO AR';
+  $('lNext').textContent = s.standby ? (L.standby || 'STANDBY') : (L.next || 'PRÓXIMA');
+  $('lUp').textContent = L.upcoming || 'A SEGUIR';
+  $('lScript').textContent = L.script || 'CARTÃO / GUIÃO';
+
+  const live = s.live, next = s.next;
+  $('lNum').textContent = live ? live.number : '—';
+  $('lTitle').textContent = live ? live.title : (s.ended ? (L.ended || 'FIM') : (L.waiting || 'A aguardar início'));
+  $('lSpeaker').textContent = live ? live.speaker : '';
+  const r = $('remain');
+  r.textContent = s.remaining || '';
+  r.classList.toggle('over', !!s.overrun); r.classList.toggle('stb', !!s.standby && !s.overrun);
+  $('progI').style.width = (s.progress * 100).toFixed(1) + '%';
+  $('prog').classList.toggle('over', !!s.overrun);
+  $('elapsed').textContent = live ? `${s.elapsed} / ${live.durationText}` : '';
+
+  // cartão: só substitui quando muda de cue (para não perder a posição de leitura)
+  const key = live ? live.number + '|' + live.title : (s.ended ? 'end' : 'pre');
+  const sc = $('script');
+  const scriptText = live ? (live.script || '') : (next ? (next.script || '') : '');
+  if (key !== lastLive || sc.dataset.text !== scriptText) {
+    sc.textContent = scriptText || (L.noScript || 'Sem guião para esta cue.');
+    sc.classList.toggle('empty', !scriptText);
+    sc.dataset.text = scriptText;
+    if (key !== lastLive) sc.scrollTop = 0;
+    lastLive = key;
+  }
+
+  $('nNum').textContent = next ? next.number : '—';
+  $('nTitle').textContent = next ? next.title : (live ? (L.lastCue || 'Última cue') : '');
+  $('nSpeaker').textContent = next ? next.speaker : '';
+  $('nWhen').textContent = next ? `${L.at || 'Prevista às'} ${next.projectedText}${next.plannedText ? ' · ' + (L.planned || 'alinhamento') + ' ' + next.plannedText : ''}` : '';
+  $('nDepts').innerHTML = next ? (next.departments || []).filter(x => x.value).map(x =>
+    `<div class="dl" style="border-color:${esc(x.color)}"><b>${esc(x.name)}</b><span>${esc(x.value)}</span></div>`).join('') : '';
+  $('nScript').textContent = next && next.script ? next.script : '';
+  $('nextCard').classList.toggle('standby', !!s.standby);
+
+  $('upList').innerHTML = (s.upcoming || []).map(c =>
+    `<div class="ui"><span class="n">${esc(c.number)}</span><span class="t">${esc(c.title)}</span><span class="x">${esc(c.projectedText)}</span></div>`).join('');
+
+  const foot = $('foot');
+  if (!control) foot.innerHTML = `<div class="ro">${esc(L.readOnly || 'Só leitura — ativa "Permitir GO/BACK na vista do Show Caller" nas Definições do SHOWCALLER.')}</div>`;
+  else if (!$('bGo')) location.reload();
+}
+
+async function poll() {
+  try {
+    const res = await fetch('/api/caller', { cache: 'no-store' });
+    render(await res.json());
+    $('offline').style.display = 'none';
+  } catch { $('offline').style.display = 'block'; }
+  setTimeout(poll, 350);
+}
+
+function askPin() { $('pinBox').style.display = 'flex'; $('pin').value = ''; $('pin').focus(); }
+$('pinOk').onclick = () => { pin = $('pin').value.trim(); store.set('sc_pin', pin); $('pinBox').style.display = 'none'; };
+$('pin').addEventListener('keydown', e => { if (e.key === 'Enter') $('pinOk').click(); });
+
+async function cmd(c) {
+  if (!control || busy) return;
+  if (pinRequired && !pin) { askPin(); return; }
+  busy = true;
+  try {
+    const res = await fetch('/api/cmd/' + c, { method: 'POST', headers: { 'X-Pin': pin } });
+    if (res.status === 401) { pin = ''; store.set('sc_pin', ''); askPin(); }
+  } catch {}
+  setTimeout(() => busy = false, 300);
+}
+$('bGo').onclick = () => cmd('go');
+$('bBack').onclick = () => cmd('back');
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.code === 'Space') { e.preventDefault(); cmd('go'); }
+  if (e.code === 'Backspace') { e.preventDefault(); cmd('back'); }
+});
+poll();
+</script>
+</body>
+</html>

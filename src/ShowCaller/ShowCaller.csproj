@@ -31,5 +31,6 @@
   <ItemGroup>
     <Resource Include="..\..\assets\showcaller.ico" Link="Assets\showcaller.ico" />
     <Resource Include="..\..\assets\logo.png" Link="Assets\logo.png" />
+    <EmbeddedResource Include="..\..\assets\exemplo-evento.xlsx" LogicalName="ShowCaller.exemplo-evento.xlsx" />
   </ItemGroup>
 </Project>

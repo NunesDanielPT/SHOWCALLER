@@ -27,7 +27,9 @@ async function load() {
     const st = await (await fetch('/api/state/all', { cache: 'no-store' })).json();
     const L = st.labels || {};
     document.getElementById('hint').textContent = L.chooseDept || 'Escolhe o teu departamento';
-    document.getElementById('grid').innerHTML = depts.map(d =>
+    document.getElementById('grid').innerHTML =
+      `<a href="/caller" style="--c:#FF3B3B">SHOW CALLER<br><small style="font-weight:400;color:#8A94A3;font-size:15px">${L.callerHint || 'Guião e GO'}</small></a>` +
+      depts.map(d =>
       `<a href="/d/${encodeURIComponent(d.key)}" style="--c:${d.color}">${d.key === 'all' ? (L.general || 'Geral') : d.name.replace(/[<>&]/g,'')}</a>`).join('');
   } catch { setTimeout(load, 2000); }
 }

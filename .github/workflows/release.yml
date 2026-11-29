@@ -52,7 +52,7 @@ jobs:
 
           # definições de teste: saídas NDI por departamento (para ver a janela de Saídas preenchida)
           New-Item -ItemType Directory "$env:APPDATA\SHOWCALLER" -Force | Out-Null
-          '{"CheckUpdatesOnStartup":false,"Outputs":[{"Kind":"Ndi","Department":"all","Enabled":true},{"Kind":"Ndi","Department":"Câmaras","Enabled":true},{"Kind":"Hdmi","Department":"Som","Screen":"","Enabled":false}]}' | Set-Content -Encoding utf8 "$env:APPDATA\SHOWCALLER\settings.json"
+          '{"CheckUpdatesOnStartup":false,"WebAllowControl":true,"CompanionEnabled":true,"Outputs":[{"Kind":"Ndi","Department":"all","Enabled":true},{"Kind":"Ndi","Department":"Câmaras","Enabled":true},{"Kind":"Hdmi","Department":"Som","Screen":"","Enabled":false}]}' | Set-Content -Encoding utf8 "$env:APPDATA\SHOWCALLER\settings.json"
           $app = Start-Process $exe -ArgumentList "`"$pwd\tests\demo.showcaller`"" -PassThru
           Start-Sleep -Seconds 15
           if ($app.HasExited) { Get-Content "$env:APPDATA\SHOWCALLER\showcaller.log" -ErrorAction SilentlyContinue; throw "a app fechou sozinha" }
@@ -77,9 +77,14 @@ jobs:
           [void]$ws.AppActivate($app.Id); $ws.SendKeys('%d'); Start-Sleep 3; Shot 'definicoes'
           $ws.SendKeys('^{TAB}'); Start-Sleep 1; Shot 'definicoes-rede'
           $ws.SendKeys('{ESC}'); Start-Sleep 1
+          $chrome = "${env:ProgramFiles}\Google\Chrome\Application\chrome.exe"
+          if (Test-Path $chrome) {
+            & $chrome --headless=new --disable-gpu --hide-scrollbars --window-size=1600,900 --virtual-time-budget=4000 "--screenshot=$out\caller.png" http://localhost:8080/caller | Out-Null
+            & $chrome --headless=new --disable-gpu --hide-scrollbars --window-size=1600,900 --virtual-time-budget=4000 "--screenshot=$out\web-index.png" http://localhost:8080/ | Out-Null
+          }
           Stop-Process -Id $app.Id -Force
           Get-Content "$env:APPDATA\SHOWCALLER\showcaller.log" -ErrorAction SilentlyContinue
-          if ($st.snapshot.live.number -ne '17') { throw "GO por OSC não chegou à cue 17" }
+          if ($st.snapshot.live.number -ne '2') { throw "GO por OSC não chegou à cue 2" }
 
       - uses: actions/upload-artifact@v4
         if: always()

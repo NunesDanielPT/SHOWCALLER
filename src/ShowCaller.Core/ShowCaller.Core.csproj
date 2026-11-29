@@ -12,5 +12,6 @@
   <ItemGroup>
     <EmbeddedResource Include="Web\view.html" LogicalName="ShowCaller.Core.Web.view.html" />
     <EmbeddedResource Include="Web\index.html" LogicalName="ShowCaller.Core.Web.index.html" />
+    <EmbeddedResource Include="Web\caller.html" LogicalName="ShowCaller.Core.Web.caller.html" />
   </ItemGroup>
 </Project>

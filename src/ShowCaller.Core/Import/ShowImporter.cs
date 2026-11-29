@@ -5,7 +5,7 @@ using ShowCaller.Core.Util;
 
 namespace ShowCaller.Core.Import;
 
-public enum ColumnRole { Ignore, Number, Start, Duration, Title, Speaker, Notes, Department }
+public enum ColumnRole { Ignore, Number, Start, Duration, Title, Speaker, Script, Notes, Department }
 
 public sealed class ColumnMap
 {
@@ -36,6 +36,7 @@ public static class ShowImporter
         (ColumnRole.Duration, new[] { "duracao", "duração", "dur", "duration", "tempo", "length", "min", "minutos" }),
         (ColumnRole.Title,    new[] { "titulo", "título", "momento", "title", "item", "descricao", "descrição", "description", "segmento", "segment", "programa", "conteudo", "conteúdo", "assunto" }),
         (ColumnRole.Speaker,  new[] { "orador", "oradores", "speaker", "speakers", "quem", "responsavel", "responsável", "who", "apresentador", "convidado", "talent" }),
+        (ColumnRole.Script,   new[] { "guiao", "guião", "script", "texto", "fala", "falas", "cartao", "cartão", "cartoes", "cartões", "teleponto", "discurso", "o que diz", "o que vai dizer", "texto do apresentador", "prompter", "teleprompter" }),
         (ColumnRole.Notes,    new[] { "notas", "nota", "notes", "obs", "observacoes", "observações", "comentarios", "comentários", "remarks" }),
         (ColumnRole.Ignore,   new[] { "fim", "end", "hora fim", "end time", "" }),
     };
@@ -137,6 +138,7 @@ public static class ShowImporter
             cue.Title = Get(ColumnRole.Title);
             cue.Speaker = Get(ColumnRole.Speaker);
             cue.Notes = Get(ColumnRole.Notes);
+            cue.Script = Get(ColumnRole.Script);
 
             var start = Get(ColumnRole.Start);
             if (start.Length > 0)
@@ -157,7 +159,7 @@ public static class ShowImporter
             foreach (var (idx, dept) in deptForCol)
                 if (idx < row.Length && row[idx].Length > 0) cue.Values[dept.Id] = row[idx];
 
-            if (cue.Title.Length == 0 && cue.Speaker.Length == 0 && cue.PlannedStart is null && cue.Values.Data.Count == 0)
+            if (cue.Title.Length == 0 && cue.Speaker.Length == 0 && cue.Script.Length == 0 && cue.PlannedStart is null && cue.Values.Data.Count == 0)
                 continue;
 
             if (cue.Number.Length == 0) cue.Number = (startNumber++).ToString();

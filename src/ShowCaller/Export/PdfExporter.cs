@@ -17,6 +17,54 @@ internal static class PdfExporter
         return s.Trim();
     }
 
+    /// <summary>Cartões para os apresentadores: cada cue com número, momento, orador e o guião em letra grande.</summary>
+    public static string ExportScript(Show show, string folder)
+    {
+        var file = Path.Combine(folder, SafeFileName($"{(show.Name.Length > 0 ? show.Name : "SHOWCALLER")} - {Loc.T("col.script").Replace("/", "-")}.pdf"));
+        var cues = show.Cues.Where(c => c.Script.Trim().Length > 0 || c.Title.Length > 0).ToList();
+        Document.Create(doc =>
+        {
+            doc.Page(page =>
+            {
+                page.Size(PageSizes.A4);
+                page.Margin(1.6f, Unit.Centimetre);
+                page.DefaultTextStyle(t => t.FontSize(13).FontColor("#111111"));
+                page.Header().PaddingBottom(8).Text(t =>
+                {
+                    t.Span(Loc.T("col.script").ToUpperInvariant() + "  ").FontSize(18).Bold().FontColor("#FF3B3B");
+                    t.Span(show.Name).FontSize(13).SemiBold();
+                });
+                page.Content().Column(col =>
+                {
+                    foreach (var c in cues)
+                    {
+                        col.Item().ShowEntire().PaddingBottom(14).Border(1).BorderColor("#D5D9DF").Padding(12).Column(card =>
+                        {
+                            card.Item().Row(r =>
+                            {
+                                r.ConstantItem(60).Text(c.Number).FontSize(24).Bold();
+                                r.RelativeItem().Column(h =>
+                                {
+                                    h.Item().Text(c.Title).FontSize(15).Bold();
+                                    var meta = string.Join(" · ", new[] { c.Speaker, c.PlannedStartText, c.DurationText }.Where(x => x.Length > 0));
+                                    h.Item().Text(meta).FontColor("#666666");
+                                });
+                            });
+                            if (c.Script.Trim().Length > 0)
+                                card.Item().PaddingTop(8).Text(c.Script).FontSize(17).LineHeight(1.35f);
+                        });
+                    }
+                });
+                page.Footer().AlignRight().Text(t =>
+                {
+                    t.DefaultTextStyle(x => x.FontSize(8).FontColor("#999999"));
+                    t.CurrentPageNumber(); t.Span(" / "); t.TotalPages();
+                });
+            });
+        }).GeneratePdf(file);
+        return file;
+    }
+
     /// <summary>Exporta. key = "all" ou id do departamento. Devolve o caminho do ficheiro.</summary>
     public static string Export(Show show, string key, string folder)
     {

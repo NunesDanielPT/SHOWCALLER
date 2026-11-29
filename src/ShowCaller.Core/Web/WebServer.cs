@@ -22,6 +22,7 @@ public sealed class WebServer : IAsyncDisposable
     private readonly SnapshotHub _hub;
     private static readonly string ViewHtml = LoadResource("ShowCaller.Core.Web.view.html");
     private static readonly string IndexHtml = LoadResource("ShowCaller.Core.Web.index.html");
+    private static readonly string CallerHtml = LoadResource("ShowCaller.Core.Web.caller.html");
 
     public WebServer(SnapshotHub hub) => _hub = hub;
 
@@ -29,8 +30,12 @@ public sealed class WebServer : IAsyncDisposable
     public bool IsRunning => _app is not null;
     public string? LastError { get; private set; }
 
-    /// <summary>Permite GO/BACK a partir do browser (ex.: tablet do diretor de cena).</summary>
+    /// <summary>Permite GO/BACK na vista do Show Caller no browser (ex.: tablet de quem chama as cues).</summary>
     public bool AllowRemoteControl { get; set; }
+    /// <summary>PIN pedido na vista do Show Caller. Vazio = sem PIN.</summary>
+    public string CallerPin { get; set; } = "";
+
+    public bool PinOk(string? pin) => CallerPin.Length == 0 || string.Equals(pin?.Trim(), CallerPin, StringComparison.Ordinal);
     public event Action<RemoteAction>? Command;
 
     public async Task<bool> StartAsync(int port, IPAddress? bind = null)
@@ -54,15 +59,30 @@ public sealed class WebServer : IAsyncDisposable
             var app = builder.Build();
             app.MapGet("/", () => Results.Content(IndexHtml, "text/html; charset=utf-8"));
             app.MapGet("/d/{key}", (string key) => Results.Content(ViewHtml, "text/html; charset=utf-8"));
+            app.MapGet("/caller", () => Results.Content(CallerHtml, "text/html; charset=utf-8"));
+            app.MapGet("/api/caller", (HttpContext ctx) =>
+            {
+                ctx.Response.Headers.CacheControl = "no-store";
+                return Results.Json(new
+                {
+                    snapshot = _hub.Get(OutputKeys.All),
+                    labels = _hub.Labels,
+                    control = AllowRemoteControl,
+                    pinRequired = AllowRemoteControl && CallerPin.Length > 0,
+                });
+            });
             app.MapGet("/api/departments", () => Results.Json(_hub.Departments));
             app.MapGet("/api/state/{key}", (string key, HttpContext ctx) =>
             {
                 ctx.Response.Headers.CacheControl = "no-store";
-                return Results.Json(new { snapshot = _hub.Get(key), labels = _hub.Labels, control = AllowRemoteControl });
+                // as vistas dos departamentos só mostram — quem passa as cues é o Show Caller
+                return Results.Json(new { snapshot = _hub.Get(key), labels = _hub.Labels, control = false });
             });
-            app.MapPost("/api/cmd/{cmd}", (string cmd) =>
+            app.MapPost("/api/cmd/{cmd}", (string cmd, HttpContext ctx) =>
             {
                 if (!AllowRemoteControl) return Results.StatusCode(403);
+                var pin = ctx.Request.Headers["X-Pin"].FirstOrDefault() ?? ctx.Request.Query["pin"].FirstOrDefault();
+                if (!PinOk(pin)) return Results.StatusCode(401);
                 RemoteAction? a = cmd.ToLowerInvariant() switch
                 {
                     "go" => new RemoteAction(RemoteCommand.Go, Source: "Web"),

@@ -51,7 +51,7 @@ public partial class App : Application
         var show = ShowCaller.Core.Models.Show.Load(file);
         var engine = new ShowCaller.Core.Engine.ShowEngine(show);
         engine.Hub.Labels = Loc.OutputLabels();
-        engine.GoTo(Math.Min(1, show.Cues.Count - 1));
+        engine.GoTo(Math.Min(2, show.Cues.Count - 1));
         foreach (var d in engine.Hub.Departments)
         {
             var name = d.Key == ShowCaller.Core.Engine.OutputKeys.All ? "geral" : ShowCaller.Export.PdfExporter.SafeFileName(d.Name);

@@ -1,0 +1,117 @@
+{
+  "format": "showcaller",
+  "version": 1,
+  "name": "Congresso Nacional de Engenharia 2026",
+  "venue": "Centro de Congressos de Lisboa",
+  "date": "2026-11-29T00:00:00+00:00",
+  "departments": [
+    {
+      "id": "cc9a5aea7d98",
+      "name": "C\u00E2maras",
+      "color": "#4FA3FF"
+    },
+    {
+      "id": "05d200ebeb81",
+      "name": "Som",
+      "color": "#FFB020"
+    },
+    {
+      "id": "4df43177a7b6",
+      "name": "V\u00EDdeo",
+      "color": "#3DDC84"
+    },
+    {
+      "id": "9b540dbc3bbf",
+      "name": "Luz",
+      "color": "#FF5C8A"
+    },
+    {
+      "id": "4c0aaeb1bf5f",
+      "name": "Palco",
+      "color": "#B07CFF"
+    }
+  ],
+  "cues": [
+    {
+      "id": "ed425399684e494d96a867eeede2ac90",
+      "number": "16",
+      "title": "Entrada dos convidados",
+      "speaker": "",
+      "notes": "",
+      "plannedStart": "09:00:00",
+      "duration": "00:10:00",
+      "autoFollow": false,
+      "values": {
+        "cc9a5aea7d98": "Plano geral da sala",
+        "05d200ebeb81": "M\u00FAsica ambiente",
+        "4df43177a7b6": "Loop institucional",
+        "9b540dbc3bbf": "Luz de sala 100%"
+      }
+    },
+    {
+      "id": "3f762550d7254c32ae1fbe7c0d1b0b2e",
+      "number": "17",
+      "title": "Abertura de sess\u00E3o",
+      "speaker": "Dr. Ant\u00F3nio Silva",
+      "notes": "",
+      "plannedStart": "09:10:00",
+      "duration": "00:15:00",
+      "autoFollow": false,
+      "values": {
+        "cc9a5aea7d98": "Planos fechados no p\u00FAlpito",
+        "05d200ebeb81": "2 micros lapela",
+        "4df43177a7b6": "PowerPoint em PiP",
+        "9b540dbc3bbf": "Luz frontal de palco",
+        "4c0aaeb1bf5f": "P\u00FAlpito ao centro"
+      }
+    },
+    {
+      "id": "775fca88085a441ebaf3e30166becbb8",
+      "number": "18",
+      "title": "Keynote: Engenharia e IA",
+      "speaker": "Eng.\u00AA Marta Costa",
+      "notes": "",
+      "plannedStart": "09:25:00",
+      "duration": "00:30:00",
+      "autoFollow": false,
+      "values": {
+        "cc9a5aea7d98": "Plano m\u00E9dio \u002B geral alternado",
+        "05d200ebeb81": "Headset",
+        "4df43177a7b6": "Slides em ecr\u00E3 inteiro",
+        "9b540dbc3bbf": "Frontal \u002B contraluz azul"
+      }
+    },
+    {
+      "id": "0ba1c5fcfa5942d6bf6e1b543f561489",
+      "number": "19",
+      "title": "Painel de debate",
+      "speaker": "4 oradores",
+      "notes": "",
+      "plannedStart": "09:55:00",
+      "duration": "00:40:00",
+      "autoFollow": false,
+      "values": {
+        "cc9a5aea7d98": "C\u00E2mara 2 e 3 em planos individuais",
+        "05d200ebeb81": "4 micros de m\u00E3o",
+        "4df43177a7b6": "Nomes em or\u00E1culo",
+        "9b540dbc3bbf": "Palco a 80%",
+        "4c0aaeb1bf5f": "4 cadeiras \u002B mesa"
+      }
+    },
+    {
+      "id": "6d215a443987417c942480a965a1b8d0",
+      "number": "20",
+      "title": "Coffee break",
+      "speaker": "",
+      "notes": "",
+      "plannedStart": "10:35:00",
+      "duration": "00:20:00",
+      "autoFollow": false,
+      "values": {
+        "05d200ebeb81": "M\u00FAsica ambiente",
+        "4df43177a7b6": "Loop patrocinadores",
+        "9b540dbc3bbf": "Luz de sala"
+      }
+    }
+  ]
+}

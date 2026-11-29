@@ -275,6 +275,7 @@ public sealed class ShowEngine
             c.PlannedStartText, c.ProjectedText, c.DeltaText, c.DeltaSign,
             TimeFormat.Duration(c.Duration),
             dept is null ? "" : c.Values[dept.Id],
-            lines);
+            lines,
+            c.Script);
     }
 }

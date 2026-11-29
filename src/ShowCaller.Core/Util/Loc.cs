@@ -25,6 +25,8 @@ public static class Loc
         ["at"] = T("out.at"), ["planned"] = T("out.planned"), ["elapsed"] = T("out.elapsed"),
         ["duration"] = T("out.duration"), ["noInstruction"] = T("out.noInstruction"),
         ["chooseDept"] = T("out.chooseDept"),
+        ["script"] = T("out.script"), ["noScript"] = T("out.noScript"), ["readOnly"] = T("out.readOnly"),
+        ["callerHint"] = T("out.callerHint"),
     };
 
     private static readonly Dictionary<string, string> Pt = new()
@@ -90,13 +92,23 @@ public static class Loc
         ["out.delay"] = "Atraso", ["out.general"] = "GERAL", ["out.waiting"] = "A aguardar início", ["out.ended"] = "FIM",
         ["out.lastCue"] = "Última cue", ["out.at"] = "Prevista às", ["out.planned"] = "alinhamento", ["out.elapsed"] = "Decorrido",
         ["out.duration"] = "Duração", ["out.noInstruction"] = "Sem indicações", ["out.chooseDept"] = "Escolhe o teu departamento",
+        ["out.script"] = "CARTÃO / GUIÃO", ["out.noScript"] = "Sem guião para esta cue.", ["out.callerHint"] = "Guião e GO",
+        ["out.readOnly"] = "Só leitura — ativa \"Permitir GO/BACK na vista do Show Caller\" nas Definições ▸ Rede.",
+        ["col.script"] = "Guião / cartão", ["role.Script"] = "Guião / cartão", ["m.sampleExcel"] = "Exemplo de Excel para importar…",
+        ["m.openCaller"] = "Abrir vista do Show Caller (guião + GO)", ["m.scriptPanel"] = "Mostrar guião ao lado da tabela",
+        ["exp.script"] = "Guião / cartões (para os apresentadores)",
+        ["set.callerPin"] = "PIN da vista do Show Caller (vazio = sem PIN)",
+        ["set.companion"] = "Enviar estado para o Companion (variáveis)", ["set.companionHost"] = "IP do Companion",
+        ["set.companionPort"] = "Porta OSC do Companion",
+        ["set.companionHelp"] = "No Companion: Settings ▸ OSC ligado (porta 12321) e criar em Variables ▸ Custom Variables: sc_live_num, sc_live_title, sc_live_speaker, sc_next_num, sc_next_title, sc_remaining, sc_elapsed, sc_delay, sc_clock, sc_standby, sc_overrun. Nos botões usa $(custom:sc_live_title), etc.",
+        ["live.script"] = "GUIÃO", ["live.nextScript"] = "A seguir",
 
         // definições
         ["set.title"] = "Definições", ["set.general"] = "Geral", ["set.language"] = "Idioma", ["set.languageRestart"] = "O idioma muda depois de reiniciar a app.",
         ["set.standby"] = "Mostrar STANDBY quando faltarem (segundos)", ["set.upcoming"] = "Cues \"a seguir\" nas saídas",
         ["set.autosave"] = "Cópia de segurança automática a cada (minutos)", ["set.confirmGo"] = "Bloquear GO repetido durante (ms)",
         ["set.network"] = "Rede", ["set.nic"] = "Placa de rede", ["set.nicAll"] = "Todas as placas",
-        ["set.web"] = "Vista web na rede", ["set.webPort"] = "Porta web", ["set.webControl"] = "Permitir GO/BACK a partir do browser",
+        ["set.web"] = "Vista web na rede", ["set.webPort"] = "Porta web", ["set.webControl"] = "Permitir GO/BACK na vista do Show Caller (browser)",
         ["set.osc"] = "OSC", ["set.oscPort"] = "Porta OSC (UDP)", ["set.oscHelp"] = "Endereços: /showcaller/go · /showcaller/back · /showcaller/goto <nº> · /showcaller/reset · /showcaller/restart",
         ["set.midi"] = "MIDI", ["set.midiDevice"] = "Dispositivo MIDI", ["set.midiNone"] = "(nenhum)", ["set.midiGo"] = "GO",
         ["set.midiBack"] = "BACK", ["set.learn"] = "Aprender", ["set.learning"] = "Toca na tecla/botão…", ["set.clear"] = "Limpar",
@@ -122,9 +134,12 @@ public static class Loc
             "5. No evento carrega GO (Espaço) para avançar. Todos veem o que está NO AR, a PRÓXIMA e o tempo restante.\n" +
             "6. Tablets/telemóveis: abre o endereço da vista web (barra de estado) e escolhe o departamento.\n" +
             "7. Controlo externo: OSC (/showcaller/go) ou MIDI (Definições ▸ MIDI ▸ Aprender).\n" +
-            "8. Ficheiro ▸ Exportar PDF cria uma folha de cues por departamento para imprimir.",
+            "8. Ficheiro ▸ Exportar PDF cria uma folha de cues por departamento para imprimir.\n" +
+            "9. Guião / cartão: escreve na coluna \"Guião\" o que o orador vai dizer. Quem chama as cues abre a vista do Show Caller (Saídas ▸ Abrir vista do Show Caller, ou http://IP:8080/caller num tablet) e vê o texto e o GO.\n" +
+            "10. Excel: Ficheiro ▸ Exemplo de Excel para importar… cria um modelo com as colunas certas.\n" +
+            "11. Companion: botão com OSC para a porta 8000 (/showcaller/go). Para ver a cue nos botões, ativa \"Enviar estado para o Companion\" em Definições ▸ Rede.",
         ["whatsnew.text"] =
-            "1.0\n• Alinhamento com cues e colunas por departamento\n• GO/BACK, no ar, próxima, contagem e atraso\n• Saídas HDMI e NDI por departamento\n" +
+            "1.1\n• Guião / cartão por cue e vista do Show Caller (browser, com PIN)\n• Variáveis no Companion (cue no ar, próxima, tempo)\n• Exemplo de Excel para importar\n• PDF de cartões para os apresentadores\n\n1.0\n• Alinhamento com cues e colunas por departamento\n• GO/BACK, no ar, próxima, contagem e atraso\n• Saídas HDMI e NDI por departamento\n" +
             "• Vista web na rede\n• GO por OSC, MIDI e atalhos\n• Importar Excel/CSV e colar do Excel\n• Exportar PDF por departamento",
     };
 
@@ -184,12 +199,22 @@ public static class Loc
         ["out.delay"] = "Delay", ["out.general"] = "ALL", ["out.waiting"] = "Waiting to start", ["out.ended"] = "END",
         ["out.lastCue"] = "Last cue", ["out.at"] = "Projected", ["out.planned"] = "rundown", ["out.elapsed"] = "Elapsed",
         ["out.duration"] = "Duration", ["out.noInstruction"] = "No notes", ["out.chooseDept"] = "Choose your department",
+        ["out.script"] = "CARD / SCRIPT", ["out.noScript"] = "No script for this cue.", ["out.callerHint"] = "Script and GO",
+        ["out.readOnly"] = "Read only — enable \"Allow GO/BACK in the Show Caller view\" in Settings ▸ Network.",
+        ["col.script"] = "Script / card", ["role.Script"] = "Script / card", ["m.sampleExcel"] = "Sample Excel to import…",
+        ["m.openCaller"] = "Open Show Caller view (script + GO)", ["m.scriptPanel"] = "Show script next to the table",
+        ["exp.script"] = "Script / cards (for presenters)",
+        ["set.callerPin"] = "Show Caller view PIN (empty = no PIN)",
+        ["set.companion"] = "Send state to Companion (variables)", ["set.companionHost"] = "Companion IP",
+        ["set.companionPort"] = "Companion OSC port",
+        ["set.companionHelp"] = "In Companion: Settings ▸ OSC enabled (port 12321) and create in Variables ▸ Custom Variables: sc_live_num, sc_live_title, sc_live_speaker, sc_next_num, sc_next_title, sc_remaining, sc_elapsed, sc_delay, sc_clock, sc_standby, sc_overrun. Use $(custom:sc_live_title) etc. on buttons.",
+        ["live.script"] = "SCRIPT", ["live.nextScript"] = "Next",
 
         ["set.title"] = "Settings", ["set.general"] = "General", ["set.language"] = "Language", ["set.languageRestart"] = "Language changes after restarting the app.",
         ["set.standby"] = "Show STANDBY when remaining (seconds)", ["set.upcoming"] = "\"Up next\" cues on outputs",
         ["set.autosave"] = "Automatic backup every (minutes)", ["set.confirmGo"] = "Block repeated GO for (ms)",
         ["set.network"] = "Network", ["set.nic"] = "Network card", ["set.nicAll"] = "All network cards",
-        ["set.web"] = "Web view on the network", ["set.webPort"] = "Web port", ["set.webControl"] = "Allow GO/BACK from the browser",
+        ["set.web"] = "Web view on the network", ["set.webPort"] = "Web port", ["set.webControl"] = "Allow GO/BACK in the Show Caller view (browser)",
         ["set.osc"] = "OSC", ["set.oscPort"] = "OSC port (UDP)", ["set.oscHelp"] = "Addresses: /showcaller/go · /showcaller/back · /showcaller/goto <no.> · /showcaller/reset · /showcaller/restart",
         ["set.midi"] = "MIDI", ["set.midiDevice"] = "MIDI device", ["set.midiNone"] = "(none)",
         ["set.learn"] = "Learn", ["set.learning"] = "Press the key/button…", ["set.clear"] = "Clear",
@@ -212,9 +237,12 @@ public static class Loc
             "5. During the event press GO (Space) to advance. Everyone sees ON AIR, NEXT and the remaining time.\n" +
             "6. Tablets/phones: open the web view address (status bar) and choose the department.\n" +
             "7. External control: OSC (/showcaller/go) or MIDI (Settings ▸ MIDI ▸ Learn).\n" +
-            "8. File ▸ Export PDF creates a cue sheet per department for printing.",
+            "8. File ▸ Export PDF creates a cue sheet per department for printing.\n" +
+            "9. Script / card: write what the speaker will say in the \"Script\" column. The show caller opens the Show Caller view (Outputs ▸ Open Show Caller view, or http://IP:8080/caller on a tablet) to see the text and GO.\n" +
+            "10. Excel: File ▸ Sample Excel to import… creates a template with the right columns.\n" +
+            "11. Companion: an OSC button to port 8000 (/showcaller/go). To show the cue on buttons, enable \"Send state to Companion\" in Settings ▸ Network.",
         ["whatsnew.text"] =
-            "1.0\n• Rundown with cues and per-department columns\n• GO/BACK, on air, next, countdown and delay\n• HDMI and NDI outputs per department\n" +
+            "1.1\n• Script / card per cue and Show Caller view (browser, with PIN)\n• Companion variables (cue on air, next, time)\n• Sample Excel to import\n• Card PDF for presenters\n\n1.0\n• Rundown with cues and per-department columns\n• GO/BACK, on air, next, countdown and delay\n• HDMI and NDI outputs per department\n" +
             "• Web view on the network\n• GO via OSC, MIDI and shortcuts\n• Import Excel/CSV and paste from Excel\n• Export PDF per department",
     };
 }
