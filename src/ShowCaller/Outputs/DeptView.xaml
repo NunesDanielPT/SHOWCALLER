@@ -58,9 +58,9 @@
                         <Border Grid.Row="0" HorizontalAlignment="Left" Background="#FF3B3B" CornerRadius="10" Padding="22,6">
                             <TextBlock x:Name="LivePill" FontSize="34" FontWeight="Black" Text="NO AR"/>
                         </Border>
-                        <DockPanel Grid.Row="1" Margin="0,14,0,0">
-                            <TextBlock x:Name="LiveNumber" DockPanel.Dock="Left" FontSize="130" FontWeight="Black" Margin="0,0,30,0" VerticalAlignment="Center" Text="—"/>
-                            <TextBlock x:Name="LiveTitle" FontSize="68" FontWeight="Bold" TextWrapping="Wrap" MaxHeight="170" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                        <DockPanel Grid.Row="1" Margin="0,6,0,0">
+                            <TextBlock x:Name="LiveNumber" DockPanel.Dock="Left" FontSize="116" FontWeight="Black" Margin="0,0,30,0" VerticalAlignment="Center" Text="—"/>
+                            <TextBlock x:Name="LiveTitle" FontSize="60" FontWeight="Bold" TextWrapping="Wrap" MaxHeight="150" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
                         </DockPanel>
                         <TextBlock x:Name="LiveSpeaker" Grid.Row="2" FontSize="42" Foreground="{StaticResource DimText}" TextTrimming="CharacterEllipsis"/>
                         <Grid Grid.Row="3" Margin="0,14,0,10" ClipToBounds="True">
@@ -70,13 +70,17 @@
                                     <TextBlock x:Name="LiveInstruction" Width="960" FontSize="84" FontWeight="ExtraBold" TextWrapping="Wrap"/>
                                 </Viewbox>
                             </Border>
-                            <UniformGrid x:Name="LiveDepts" Columns="2" VerticalAlignment="Top"/>
+                            <Viewbox Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left" VerticalAlignment="Top">
+                                <UniformGrid x:Name="LiveDepts" Columns="2" Width="960"/>
+                            </Viewbox>
                         </Grid>
                         <StackPanel Grid.Row="4">
-                            <TextBlock x:Name="RemainText" FontSize="160" FontWeight="Black" Margin="0,-16,0,-8"/>
-                            <DockPanel Margin="0,0,0,12">
-                                <TextBlock x:Name="ElapsedText" FontSize="36" Foreground="{StaticResource DimText}" Margin="0,0,40,0"/>
-                                <TextBlock x:Name="DurationText" FontSize="36" Foreground="{StaticResource DimText}"/>
+                            <DockPanel Margin="0,0,0,10">
+                                <TextBlock x:Name="RemainText" DockPanel.Dock="Left" FontSize="140" FontWeight="Black" Margin="0,-14,0,-14"/>
+                                <StackPanel VerticalAlignment="Bottom" HorizontalAlignment="Right" Margin="0,0,0,8">
+                                    <TextBlock x:Name="ElapsedText" FontSize="36" Foreground="{StaticResource DimText}" HorizontalAlignment="Right"/>
+                                    <TextBlock x:Name="DurationText" FontSize="36" Foreground="{StaticResource DimText}" HorizontalAlignment="Right"/>
+                                </StackPanel>
                             </DockPanel>
                             <Grid Height="20">
                                 <Border Background="#252B34" CornerRadius="10"/>
@@ -120,7 +124,9 @@
                                         <TextBlock x:Name="NextInstruction" Width="560" FontSize="56" FontWeight="ExtraBold" TextWrapping="Wrap"/>
                                     </Viewbox>
                                 </Border>
-                                <UniformGrid x:Name="NextDepts" Columns="1" VerticalAlignment="Top"/>
+                                <Viewbox Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left" VerticalAlignment="Top">
+                                <UniformGrid x:Name="NextDepts" Columns="1" Width="560"/>
+                            </Viewbox>
                             </Grid>
                             <TextBlock x:Name="NextWhen" Grid.Row="4" FontSize="32" Foreground="{StaticResource DimText}"/>
                         </Grid>

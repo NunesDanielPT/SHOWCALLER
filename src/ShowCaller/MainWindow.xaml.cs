@@ -179,7 +179,7 @@ public partial class MainWindow : Window
             Header = header,
             Binding = new Binding(path) { Mode = readOnly ? BindingMode.OneWay : BindingMode.TwoWay, UpdateSourceTrigger = UpdateSourceTrigger.LostFocus },
             Width = new DataGridLength(width, unit == GridUnitType.Star ? DataGridLengthUnitType.Star : DataGridLengthUnitType.Pixel),
-            MinWidth = 40,
+            MinWidth = unit == GridUnitType.Star ? 40 : width, // colunas fixas não encolhem
             IsReadOnly = readOnly,
             ElementStyle = style ?? _wrapStyle,
             EditingElementStyle = _editStyle,
