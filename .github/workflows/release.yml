@@ -39,6 +39,41 @@ jobs:
           -p:DebugType=none
           -o publish
 
+      - name: Teste da app (pré-visualizações, PDF, arranque, GO por OSC, vista web)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $exe = "$pwd\publish\ShowCaller.exe"
+          $out = "$pwd\preview"
+          $p = Start-Process $exe -ArgumentList '--render-preview', "`"$pwd\tests\demo.showcaller`"", "`"$out`"" -PassThru -Wait
+          if ($p.ExitCode -ne 0) { Get-Content "$env:APPDATA\SHOWCALLER\showcaller.log" -ErrorAction SilentlyContinue; throw "render-preview falhou ($($p.ExitCode))" }
+          Get-ChildItem $out | Format-Table Name, Length
+          if ((Get-ChildItem $out -Filter *.png).Count -lt 2 -or (Get-ChildItem $out -Filter *.pdf).Count -lt 1) { throw "faltam ficheiros de pré-visualização" }
+
+          $app = Start-Process $exe -ArgumentList "`"$pwd\tests\demo.showcaller`"" -PassThru
+          Start-Sleep -Seconds 15
+          if ($app.HasExited) { Get-Content "$env:APPDATA\SHOWCALLER\showcaller.log" -ErrorAction SilentlyContinue; throw "a app fechou sozinha" }
+          $udp = New-Object System.Net.Sockets.UdpClient
+          $pkt = [byte[]]([Text.Encoding]::ASCII.GetBytes('/showcaller/go') + @(0,0) + @(44,0,0,0))
+          [void]$udp.Send($pkt, $pkt.Length, '127.0.0.1', 8000); Start-Sleep -Milliseconds 800
+          [void]$udp.Send($pkt, $pkt.Length, '127.0.0.1', 8000); Start-Sleep -Seconds 2
+          $st = Invoke-RestMethod http://localhost:8080/api/state/all
+          Write-Host "No ar: $($st.snapshot.live.number) $($st.snapshot.live.title) · próxima: $($st.snapshot.next.number)"
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $bmp = New-Object Drawing.Bitmap $b.Width, $b.Height
+          [Drawing.Graphics]::FromImage($bmp).CopyFromScreen($b.Location, [Drawing.Point]::Empty, $b.Size)
+          $bmp.Save("$out\app.png")
+          Stop-Process -Id $app.Id -Force
+          Get-Content "$env:APPDATA\SHOWCALLER\showcaller.log" -ErrorAction SilentlyContinue
+          if ($st.snapshot.live.number -ne '17') { throw "GO por OSC não chegou à cue 17" }
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: preview
+          path: preview/
+
       - name: Instalar Inno Setup
         shell: pwsh
         run: |

@@ -218,6 +218,23 @@ internal sealed class OutputManager : IDisposable
         Clear();
     }
 
+    /// <summary>Desenha a vista de um departamento para um PNG (pré-visualização e testes automáticos).</summary>
+    public static void RenderToPng(OutputSnapshot s, IReadOnlyDictionary<string, string> labels, string path, int w = 1920, int h = 1080)
+    {
+        var view = new DeptView();
+        var root = new Border { Background = Brushes.Black, Width = w, Height = h, Child = new Viewbox { Child = view, Stretch = Stretch.Uniform } };
+        view.Render(s, labels);
+        root.Measure(new Size(w, h));
+        root.Arrange(new Rect(0, 0, w, h));
+        root.UpdateLayout();
+        var rtb = new RenderTargetBitmap(w, h, 96, 96, PixelFormats.Pbgra32);
+        rtb.Render(root);
+        var enc = new PngBitmapEncoder();
+        enc.Frames.Add(BitmapFrame.Create(rtb));
+        using var fs = System.IO.File.Create(path);
+        enc.Save(fs);
+    }
+
     /// <summary>Mostra o número/nome de cada ecrã durante uns segundos.</summary>
     public static void IdentifyScreens()
     {

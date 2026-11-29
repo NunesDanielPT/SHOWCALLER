@@ -28,11 +28,37 @@ public partial class App : Application
 
         base.OnStartup(e);
 
+        // Teste automático: SHOWCALLER.exe --render-preview evento.showcaller pasta_saida
+        if (e.Args.Length >= 3 && e.Args[0] == "--render-preview")
+        {
+            int code = 0;
+            try { RenderPreview(e.Args[1], e.Args[2]); }
+            catch (Exception ex) { Log("PREVIEW", ex); code = 1; }
+            Shutdown(code);
+            return;
+        }
+
         var win = new MainWindow();
         MainWindow = win;
         win.Show();
         var file = e.Args.FirstOrDefault(a => a.EndsWith(".showcaller", StringComparison.OrdinalIgnoreCase));
         if (file is not null && File.Exists(file)) win.OpenFile(file);
+    }
+
+    private static void RenderPreview(string file, string outDir)
+    {
+        Directory.CreateDirectory(outDir);
+        var show = ShowCaller.Core.Models.Show.Load(file);
+        var engine = new ShowCaller.Core.Engine.ShowEngine(show);
+        engine.Hub.Labels = Loc.OutputLabels();
+        engine.GoTo(Math.Min(1, show.Cues.Count - 1));
+        foreach (var d in engine.Hub.Departments)
+        {
+            var name = d.Key == ShowCaller.Core.Engine.OutputKeys.All ? "geral" : ShowCaller.Export.PdfExporter.SafeFileName(d.Name);
+            Outputs.OutputManager.RenderToPng(engine.Hub.Get(d.Key), engine.Hub.Labels, Path.Combine(outDir, name + ".png"));
+        }
+        ShowCaller.Export.PdfExporter.Export(show, ShowCaller.Core.Engine.OutputKeys.All, outDir);
+        if (show.Departments.Count > 0) ShowCaller.Export.PdfExporter.Export(show, show.Departments[0].Id, outDir);
     }
 
     /// <summary>O instalador guarda o idioma escolhido (pt/en) no registo.</summary>
