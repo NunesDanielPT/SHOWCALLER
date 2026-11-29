@@ -74,6 +74,19 @@ jobs:
           name: preview
           path: preview/
 
+      - name: Guardar pré-visualizações no ramo ci-preview
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        shell: pwsh
+        run: |
+          $dir = "$env:RUNNER_TEMP\pv"
+          New-Item -ItemType Directory $dir | Out-Null
+          Copy-Item preview\*.png $dir
+          cd $dir
+          git init -q -b ci-preview
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Pré-visualizações ${{ github.sha }}"
+          git push -f -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" ci-preview
+
       - name: Instalar Inno Setup
         shell: pwsh
         run: |
