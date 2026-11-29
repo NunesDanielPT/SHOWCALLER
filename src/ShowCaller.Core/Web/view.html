@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>SHOWCALLER</title>
+<style>
+  :root { --dept:#4FA3FF; --bg:#0B0D10; --card:#14181E; --line:#252B34; --text:#F2F4F7; --dim:#8A94A3;
+          --live:#FF3B3B; --next:#FFB020; --ok:#3DDC84; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html,body { height:100%; background:var(--bg); color:var(--text);
+              font-family:"Segoe UI", system-ui, -apple-system, Roboto, sans-serif; overflow:hidden; }
+  body { display:flex; flex-direction:column; padding:2vmin; gap:2vmin; }
+  header { display:flex; align-items:center; gap:2vmin; }
+  .bar { width:1.2vmin; align-self:stretch; background:var(--dept); border-radius:1vmin; }
+  .dept { font-size:4.4vmin; font-weight:800; letter-spacing:.05em; text-transform:uppercase; }
+  .show { font-size:2.4vmin; color:var(--dim); }
+  .clock { margin-left:auto; font-size:6vmin; font-weight:700; font-variant-numeric:tabular-nums; }
+  main { flex:1; display:grid; grid-template-columns: 1.55fr 1fr; gap:2vmin; min-height:0; }
+  .card { background:var(--card); border:0.3vmin solid var(--line); border-radius:1.6vmin; padding:2.4vmin;
+          display:flex; flex-direction:column; gap:1.4vmin; min-height:0; overflow:hidden; }
+  .pill { align-self:flex-start; font-weight:800; font-size:2.4vmin; letter-spacing:.12em; padding:.5vmin 1.6vmin;
+          border-radius:.8vmin; color:#000; }
+  .live .pill { background:var(--live); color:#fff; }
+  .next .pill { background:var(--next); }
+  .row { display:flex; align-items:baseline; gap:2vmin; }
+  .num { font-size:9vmin; font-weight:900; font-variant-numeric:tabular-nums; line-height:1; }
+  .next .num { font-size:6vmin; }
+  .title { font-size:4.6vmin; font-weight:700; line-height:1.1; }
+  .next .title { font-size:3.4vmin; }
+  .speaker { font-size:3vmin; color:var(--dim); }
+  .instr { font-size:6vmin; font-weight:800; line-height:1.12; border-left:1.2vmin solid var(--dept);
+           padding-left:2vmin; white-space:pre-wrap; }
+  .next .instr { font-size:4vmin; }
+  .instr.empty { color:var(--dim); font-weight:500; font-size:3vmin; }
+  .depts { display:grid; grid-template-columns:repeat(auto-fill, minmax(30vmin,1fr)); gap:1vmin; overflow:hidden; }
+  .dl { border-left:.8vmin solid; padding:.4vmin 1.2vmin; }
+  .dl b { display:block; font-size:2vmin; color:var(--dim); text-transform:uppercase; letter-spacing:.06em; }
+  .dl span { font-size:3vmin; font-weight:700; white-space:pre-wrap; }
+  .next .dl span { font-size:2.4vmin; }
+  .timer { margin-top:auto; }
+  .remain { font-size:12vmin; font-weight:900; font-variant-numeric:tabular-nums; line-height:1; }
+  .remain.over { color:var(--live); }
+  .remain.stb { color:var(--next); }
+  .meta { display:flex; gap:3vmin; color:var(--dim); font-size:2.6vmin; font-variant-numeric:tabular-nums; }
+  .prog { height:1.4vmin; background:var(--line); border-radius:1vmin; overflow:hidden; }
+  .prog i { display:block; height:100%; width:0; background:var(--ok); transition:width .4s linear; }
+  .prog.over i { background:var(--live); }
+  .side { display:flex; flex-direction:column; gap:2vmin; min-height:0; }
+  .next { flex:1.4; }
+  .next.standby { border-color:var(--next); animation:pulse 1s infinite; }
+  @keyframes pulse { 50% { box-shadow:0 0 0 .8vmin rgba(255,176,32,.35); } }
+  .up { flex:1; }
+  .up h3 { font-size:2.2vmin; color:var(--dim); letter-spacing:.12em; }
+  .ui { display:flex; gap:1.6vmin; align-items:baseline; padding:.8vmin 0; border-top:.2vmin solid var(--line); }
+  .ui .n { font-weight:800; font-size:3vmin; min-width:7vmin; }
+  .ui .t { font-size:2.6vmin; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .ui .x { font-size:2.4vmin; color:var(--dim); font-variant-numeric:tabular-nums; }
+  .ui .v { display:block; font-size:2.2vmin; color:var(--text); opacity:.8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  footer { display:flex; gap:3vmin; align-items:center; font-size:2.8vmin; color:var(--dim); }
+  .delay { font-weight:800; font-variant-numeric:tabular-nums; }
+  .late { color:var(--live); } .early { color:var(--ok); }
+  .ctl { margin-left:auto; display:none; gap:1.5vmin; }
+  .ctl button { font-size:3vmin; font-weight:800; padding:1vmin 4vmin; border:0; border-radius:1vmin; cursor:pointer; }
+  .go { background:var(--ok); } .back { background:var(--line); color:var(--text); }
+  .flash { position:fixed; inset:0; background:#fff; opacity:0; pointer-events:none; transition:opacity .5s; }
+  .flash.on { opacity:.35; transition:none; }
+  .msg { font-size:6vmin; font-weight:800; color:var(--dim); margin:auto; text-align:center; }
+  .off { position:fixed; top:1vmin; right:1vmin; background:var(--live); padding:.5vmin 1.5vmin; border-radius:1vmin;
+         font-size:2vmin; display:none; }
+  @media (orientation: portrait) { main { grid-template-columns:1fr; } .num{font-size:7vmin} }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar"></div>
+  <div><div class="dept" id="dept">SHOWCALLER</div><div class="show" id="show"></div></div>
+  <div class="clock" id="clock">--:--:--</div>
+</header>
+<main>
+  <section class="card live" id="liveCard">
+    <div class="pill" id="lLive">NO AR</div>
+    <div class="row"><div class="num" id="lNum">—</div><div class="title" id="lTitle"></div></div>
+    <div class="speaker" id="lSpeaker"></div>
+    <div class="instr" id="lInstr"></div>
+    <div class="depts" id="lDepts"></div>
+    <div class="timer">
+      <div class="remain" id="remain"></div>
+      <div class="meta"><span id="elapsed"></span><span id="dur"></span></div>
+      <div class="prog" id="prog"><i id="progI"></i></div>
+    </div>
+  </section>
+  <div class="side">
+    <section class="card next" id="nextCard">
+      <div class="pill" id="lNext">PRÓXIMA</div>
+      <div class="row"><div class="num" id="nNum">—</div><div class="title" id="nTitle"></div></div>
+      <div class="speaker" id="nSpeaker"></div>
+      <div class="instr" id="nInstr"></div>
+      <div class="depts" id="nDepts"></div>
+      <div class="meta"><span id="nWhen"></span></div>
+    </section>
+    <section class="card up"><h3 id="lUp">A SEGUIR</h3><div id="upList"></div></section>
+  </div>
+</main>
+<footer>
+  <span id="lDelay">Atraso</span><span class="delay" id="delay">—</span>
+  <div class="ctl" id="ctl"><button class="back" id="bBack">◀ BACK</button><button class="go" id="bGo">GO ▶</button></div>
+</footer>
+<div class="flash" id="flash"></div>
+<div class="off" id="offline">offline</div>
+<script>
+const key = decodeURIComponent(location.pathname.split('/').pop() || 'all');
+const $ = id => document.getElementById(id);
+let lastSeq = -1;
+const esc = s => (s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function deptLines(c) {
+  return (c?.departments ?? []).filter(d => d.value).map(d =>
+    `<div class="dl" style="border-color:${esc(d.color)}"><b>${esc(d.name)}</b><span>${esc(d.value)}</span></div>`).join('');
+}
+function fillCue(p, c, L) {
+  $(p+'Num').textContent = c ? c.number : '—';
+  $(p+'Title').textContent = c ? c.title : '';
+  $(p+'Speaker').textContent = c ? c.speaker : '';
+  const ins = $(p+'Instr');
+  const isAll = key === 'all';
+  ins.style.display = isAll ? 'none' : '';
+  if (!isAll) {
+    ins.textContent = c ? (c.instruction || L.noInstruction || '—') : '';
+    ins.classList.toggle('empty', !c || !c.instruction);
+  }
+  $(p+'Depts').innerHTML = isAll ? deptLines(c) : '';
+}
+function render(data) {
+  const s = data.snapshot, L = data.labels || {};
+  document.documentElement.style.setProperty('--dept', s.deptColor || '#4FA3FF');
+  $('dept').textContent = s.deptName || L.general || 'GERAL';
+  $('show').textContent = s.showName || '';
+  document.title = 'SHOWCALLER · ' + (s.deptName || L.general || '');
+  $('clock').textContent = s.clock;
+  $('lLive').textContent = L.onAir || 'NO AR';
+  $('lNext').textContent = s.standby ? (L.standby || 'STANDBY') : (L.next || 'PRÓXIMA');
+  $('lUp').textContent = L.upcoming || 'A SEGUIR';
+  $('lDelay').textContent = L.delay || 'Atraso';
+  fillCue('l', s.live, L);
+  fillCue('n', s.next, L);
+  if (!s.live) { $('lTitle').textContent = s.ended ? (L.ended || 'FIM') : (L.waiting || 'A aguardar início'); }
+  if (!s.next && s.live) { $('nTitle').textContent = L.lastCue || 'Última cue'; }
+  $('nWhen').textContent = s.next ? `${L.at || 'Prevista'} ${s.next.projectedText}${s.next.plannedText ? ' · ' + (L.planned || 'alinhamento') + ' ' + s.next.plannedText : ''}` : '';
+  const r = $('remain');
+  r.textContent = s.remaining || '';
+  r.classList.toggle('over', !!s.overrun);
+  r.classList.toggle('stb', !!s.standby && !s.overrun);
+  $('elapsed').textContent = s.live ? `${L.elapsed || 'Decorrido'} ${s.elapsed}` : '';
+  $('dur').textContent = s.live ? `${L.duration || 'Duração'} ${s.live.durationText}` : '';
+  $('progI').style.width = (s.progress * 100).toFixed(1) + '%';
+  $('prog').classList.toggle('over', !!s.overrun);
+  $('nextCard').classList.toggle('standby', !!s.standby);
+  $('upList').innerHTML = (s.upcoming || []).map(c => {
+    const v = key === 'all' ? '' : (c.instruction ? `<span class="v">${esc(c.instruction)}</span>` : '');
+    return `<div class="ui"><span class="n">${esc(c.number)}</span><span class="t">${esc(c.title)}${v}</span><span class="x">${esc(c.projectedText)}</span></div>`;
+  }).join('');
+  const d = $('delay');
+  d.textContent = s.showDelay || '—';
+  d.className = 'delay ' + (s.showDelaySign > 0 ? 'late' : s.showDelaySign < 0 ? 'early' : '');
+  $('ctl').style.display = data.control ? 'flex' : 'none';
+  if (lastSeq >= 0 && s.goSequence !== lastSeq) {
+    const f = $('flash'); f.classList.add('on'); setTimeout(() => f.classList.remove('on'), 60);
+  }
+  lastSeq = s.goSequence;
+}
+async function poll() {
+  try {
+    const res = await fetch('/api/state/' + encodeURIComponent(key), { cache: 'no-store' });
+    render(await res.json());
+    $('offline').style.display = 'none';
+  } catch { $('offline').style.display = 'block'; }
+  setTimeout(poll, 400);
+}
+async function cmd(c) { try { await fetch('/api/cmd/' + c, { method: 'POST' }); } catch {} }
+$('bGo').onclick = () => cmd('go');
+$('bBack').onclick = () => cmd('back');
+poll();
+</script>
+</body>
+</html>

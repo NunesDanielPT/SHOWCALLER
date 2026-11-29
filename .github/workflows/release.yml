@@ -1,0 +1,65 @@
+name: Build e Release
+
+# Cada push para main compila, testa, cria o instalador e publica uma Release (v1.0.N).
+# A app verifica estas Releases para se atualizar sozinha, e o ShowKit instala a partir delas.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Versão
+        id: ver
+        shell: pwsh
+        run: echo "version=1.0.${{ github.run_number }}" >> $env:GITHUB_OUTPUT
+
+      - name: Testes da lógica
+        run: dotnet run --project tests/ShowCaller.Tests -c Release
+
+      - name: Publicar app (win-x64, self-contained)
+        run: >
+          dotnet publish src/ShowCaller/ShowCaller.csproj -c Release -r win-x64 --self-contained true
+          -p:Version=${{ steps.ver.outputs.version }}
+          -p:DebugType=none
+          -o publish
+
+      - name: Instalar Inno Setup
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
+
+      - name: Criar instalador
+        shell: pwsh
+        run: |
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DMyAppVersion=${{ steps.ver.outputs.version }}" installer\ShowCaller.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SHOWCALLER-Setup-${{ steps.ver.outputs.version }}
+          path: installer/Output/*.exe
+
+      - name: Publicar Release
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $v = "${{ steps.ver.outputs.version }}"
+          gh release create "v$v" "installer/Output/SHOWCALLER-Setup-$v.exe" --title "SHOWCALLER $v" --generate-notes --target "${{ github.sha }}"

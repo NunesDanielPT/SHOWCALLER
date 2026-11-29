@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SHOWCALLER</title>
+<style>
+  body { margin:0; background:#0B0D10; color:#F2F4F7; font-family:"Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+         display:flex; flex-direction:column; align-items:center; padding:6vh 4vw; gap:3vh; }
+  h1 { margin:0; letter-spacing:.2em; font-size:clamp(28px,5vw,56px); }
+  h1 span { color:#FF3B3B; }
+  p { color:#8A94A3; margin:0; text-align:center; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:16px; width:min(1000px,100%); }
+  a { display:block; padding:28px 22px; background:#14181E; border:2px solid #252B34; border-left:10px solid var(--c);
+      border-radius:14px; color:inherit; text-decoration:none; font-size:24px; font-weight:700; }
+  a:hover { border-color:var(--c); }
+</style>
+</head>
+<body>
+<h1>SHOW<span>●</span>CALLER</h1>
+<p id="hint">Escolhe o teu departamento · Choose your department</p>
+<div class="grid" id="grid"></div>
+<script>
+async function load() {
+  try {
+    const depts = await (await fetch('/api/departments', { cache: 'no-store' })).json();
+    const st = await (await fetch('/api/state/all', { cache: 'no-store' })).json();
+    const L = st.labels || {};
+    document.getElementById('hint').textContent = L.chooseDept || 'Escolhe o teu departamento';
+    document.getElementById('grid').innerHTML = depts.map(d =>
+      `<a href="/d/${encodeURIComponent(d.key)}" style="--c:${d.color}">${d.key === 'all' ? (L.general || 'Geral') : d.name.replace(/[<>&]/g,'')}</a>`).join('');
+  } catch { setTimeout(load, 2000); }
+}
+load();
+</script>
+</body>
+</html>

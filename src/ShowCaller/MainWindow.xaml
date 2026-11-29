@@ -1,0 +1,179 @@
+<Window x:Class="ShowCaller.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:ShowCaller"
+        Style="{StaticResource DarkWindow}"
+        Title="SHOWCALLER" Width="1500" Height="900" MinWidth="1000" MinHeight="600"
+        WindowStartupLocation="CenterScreen"
+        Icon="pack://application:,,,/Assets/showcaller.ico">
+    <DockPanel>
+        <!-- Menu -->
+        <Menu DockPanel.Dock="Top" x:Name="MainMenu">
+            <MenuItem Header="{local:Tr m.file}">
+                <MenuItem Header="{local:Tr m.new}" InputGestureText="Ctrl+N" Click="New_Click"/>
+                <MenuItem Header="{local:Tr m.open}" InputGestureText="Ctrl+O" Click="Open_Click"/>
+                <MenuItem Header="{local:Tr m.recent}" x:Name="RecentMenu"/>
+                <MenuItem Header="{local:Tr m.save}" InputGestureText="Ctrl+S" Click="Save_Click"/>
+                <MenuItem Header="{local:Tr m.saveAs}" InputGestureText="Ctrl+Shift+S" Click="SaveAs_Click"/>
+                <Separator/>
+                <MenuItem Header="{local:Tr m.import}" InputGestureText="Ctrl+I" Click="Import_Click"/>
+                <MenuItem Header="{local:Tr m.paste}" InputGestureText="Ctrl+Shift+V" Click="Paste_Click"/>
+                <Separator/>
+                <MenuItem Header="{local:Tr m.exportPdf}" InputGestureText="Ctrl+P" Click="ExportPdf_Click"/>
+                <Separator/>
+                <MenuItem Header="{local:Tr m.exit}" Click="Exit_Click"/>
+            </MenuItem>
+            <MenuItem Header="{local:Tr m.edit}">
+                <MenuItem Header="{local:Tr m.addCue}" InputGestureText="Ctrl+Enter" Click="AddCue_Click"/>
+                <MenuItem Header="{local:Tr m.insertCue}" InputGestureText="Ctrl+Shift+Enter" Click="InsertCue_Click"/>
+                <MenuItem Header="{local:Tr m.dupCue}" InputGestureText="Ctrl+D" Click="DupCue_Click"/>
+                <MenuItem Header="{local:Tr m.delCue}" InputGestureText="Del" Click="DelCue_Click"/>
+                <Separator/>
+                <MenuItem Header="{local:Tr m.up}" InputGestureText="Ctrl+↑" Click="Up_Click"/>
+                <MenuItem Header="{local:Tr m.down}" InputGestureText="Ctrl+↓" Click="Down_Click"/>
+                <MenuItem Header="{local:Tr m.renumber}" Click="Renumber_Click"/>
+                <Separator/>
+                <MenuItem Header="{local:Tr m.depts}" Click="Depts_Click"/>
+            </MenuItem>
+            <MenuItem Header="{local:Tr m.show}">
+                <MenuItem Header="{local:Tr m.go}" x:Name="GoMenu" Click="Go_Click"/>
+                <MenuItem Header="{local:Tr m.back}" x:Name="BackMenu" Click="Back_Click"/>
+                <MenuItem Header="{local:Tr m.gotoSel}" x:Name="GotoMenu" Click="GotoSel_Click"/>
+                <MenuItem Header="{local:Tr m.restart}" x:Name="RestartMenu" Click="Restart_Click"/>
+                <Separator/>
+                <MenuItem Header="{local:Tr m.reset}" Click="Reset_Click"/>
+            </MenuItem>
+            <MenuItem Header="{local:Tr m.outputs}">
+                <MenuItem Header="{local:Tr m.manageOutputs}" Click="Outputs_Click"/>
+                <MenuItem Header="{local:Tr m.toggleOutputs}" x:Name="ToggleOutputsMenu" IsCheckable="True" Click="ToggleOutputs_Click"/>
+                <MenuItem Header="{local:Tr m.ndiAll}" Click="NdiAll_Click"/>
+                <Separator/>
+                <MenuItem Header="{local:Tr m.openWeb}" Click="OpenWeb_Click"/>
+            </MenuItem>
+            <MenuItem Header="{local:Tr m.help}">
+                <MenuItem Header="{local:Tr m.howto}" Click="HowTo_Click"/>
+                <MenuItem Header="{local:Tr m.shortcuts}" Click="Shortcuts_Click"/>
+                <MenuItem Header="{local:Tr m.updates}" Click="Updates_Click"/>
+                <MenuItem Header="{local:Tr m.whatsNew}" Click="WhatsNew_Click"/>
+                <Separator/>
+                <MenuItem Header="{local:Tr m.about}" Click="About_Click"/>
+            </MenuItem>
+            <MenuItem Header="{local:Tr m.settings}" Click="Settings_Click"/>
+        </Menu>
+
+        <!-- Barra de estado -->
+        <StatusBar DockPanel.Dock="Bottom" Padding="6,2">
+            <StatusBarItem><TextBlock x:Name="StatusOutputs" Foreground="{StaticResource Dim}"/></StatusBarItem>
+            <Separator Background="{StaticResource Line}"/>
+            <StatusBarItem><TextBlock x:Name="StatusWeb" Foreground="{StaticResource Accent}" Cursor="Hand" MouseLeftButtonUp="StatusWeb_Click"/></StatusBarItem>
+            <Separator Background="{StaticResource Line}"/>
+            <StatusBarItem><TextBlock x:Name="StatusOsc" Foreground="{StaticResource Dim}"/></StatusBarItem>
+            <Separator Background="{StaticResource Line}"/>
+            <StatusBarItem><TextBlock x:Name="StatusMidi" Foreground="{StaticResource Dim}"/></StatusBarItem>
+            <StatusBarItem HorizontalAlignment="Right"><TextBlock x:Name="StatusMsg" Foreground="{StaticResource Dim}"/></StatusBarItem>
+        </StatusBar>
+
+        <!-- Painel ao vivo -->
+        <Border DockPanel.Dock="Top" Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,1" Padding="12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2*"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="1.4*"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="Auto" MinWidth="250"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Background="#1E1012" BorderBrush="{StaticResource Live}" BorderThickness="2" CornerRadius="8" Padding="14,10">
+                    <StackPanel>
+                        <TextBlock x:Name="LiveLabel" Text="{local:Tr live.onAir}" Foreground="{StaticResource Live}" FontWeight="Black" FontSize="13"/>
+                        <DockPanel>
+                            <TextBlock x:Name="LiveNum" DockPanel.Dock="Left" FontSize="40" FontWeight="Black" Margin="0,0,16,0" VerticalAlignment="Center" Text="—"/>
+                            <TextBlock x:Name="LiveTitle" FontSize="24" FontWeight="Bold" TextWrapping="Wrap" VerticalAlignment="Center" MaxHeight="64" TextTrimming="CharacterEllipsis"/>
+                        </DockPanel>
+                        <TextBlock x:Name="LiveSpeaker" FontSize="15" Foreground="{StaticResource Dim}" TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="2" x:Name="NextBox" Background="#1E1A10" BorderBrush="{StaticResource Next}" BorderThickness="2" CornerRadius="8" Padding="14,10">
+                    <StackPanel>
+                        <TextBlock x:Name="NextLabel" Text="{local:Tr live.next}" Foreground="{StaticResource Next}" FontWeight="Black" FontSize="13"/>
+                        <DockPanel>
+                            <TextBlock x:Name="NextNum" DockPanel.Dock="Left" FontSize="30" FontWeight="Black" Margin="0,0,14,0" VerticalAlignment="Center" Text="—"/>
+                            <TextBlock x:Name="NextTitle" FontSize="19" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" MaxHeight="52" TextTrimming="CharacterEllipsis"/>
+                        </DockPanel>
+                        <TextBlock x:Name="NextWhen" FontSize="14" Foreground="{StaticResource Dim}"/>
+                    </StackPanel>
+                </Border>
+
+                <StackPanel Grid.Column="4" VerticalAlignment="Center">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Left" Text="{local:Tr live.remaining}" Foreground="{StaticResource Dim}" VerticalAlignment="Bottom" Margin="0,0,10,8"/>
+                        <TextBlock x:Name="RemainingText" FontSize="44" FontWeight="Black" FontFamily="Consolas" Text="--:--" HorizontalAlignment="Right"/>
+                    </DockPanel>
+                    <Grid Height="8" Margin="0,2,0,6">
+                        <Border Background="{StaticResource Line}" CornerRadius="4"/>
+                        <Border x:Name="ProgressFill" Background="{StaticResource Ok}" CornerRadius="4" RenderTransformOrigin="0,0.5">
+                            <Border.RenderTransform><ScaleTransform x:Name="ProgressScale" ScaleX="0"/></Border.RenderTransform>
+                        </Border>
+                    </Grid>
+                    <TextBlock x:Name="ElapsedText" Foreground="{StaticResource Dim}" FontFamily="Consolas"/>
+                    <DockPanel Margin="0,4,0,0">
+                        <TextBlock x:Name="ClockText" FontSize="18" FontWeight="Bold" FontFamily="Consolas" DockPanel.Dock="Left"/>
+                        <TextBlock x:Name="DelayText" FontSize="18" FontWeight="Bold" FontFamily="Consolas" HorizontalAlignment="Right"/>
+                    </DockPanel>
+                </StackPanel>
+
+                <StackPanel Grid.Column="6" Orientation="Horizontal">
+                    <Button x:Name="BackButton" Content="◀ BACK" Width="100" Height="96" FontSize="16" FontWeight="Bold" Margin="0,0,10,0" Click="Back_Click" Focusable="False"/>
+                    <Button x:Name="GoButton" Content="GO ▶" Width="190" Height="96" Style="{StaticResource GoButton}" Click="Go_Click" Focusable="False"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Dados do evento + barra de ferramentas -->
+        <Border DockPanel.Dock="Top" Padding="12,8">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+                    <Label Content="{local:Tr main.showName}"/>
+                    <TextBox x:Name="ShowNameBox" Width="300" Margin="0,0,16,0"/>
+                    <Label Content="{local:Tr main.venue}"/>
+                    <TextBox x:Name="VenueBox" Width="200" Margin="0,0,16,0"/>
+                    <Label Content="{local:Tr main.date}"/>
+                    <DatePicker x:Name="DateBox" Width="130" VerticalContentAlignment="Center"/>
+                </StackPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Style="{StaticResource ToolButton}" Content="＋ Cue" Click="AddCue_Click" ToolTip="{local:Tr m.addCue}"/>
+                    <Button Style="{StaticResource ToolButton}" Content="⤒" Click="InsertCue_Click" ToolTip="{local:Tr m.insertCue}"/>
+                    <Button Style="{StaticResource ToolButton}" Content="⧉" Click="DupCue_Click" ToolTip="{local:Tr m.dupCue}"/>
+                    <Button Style="{StaticResource ToolButton}" Content="▲" Click="Up_Click" ToolTip="{local:Tr m.up}"/>
+                    <Button Style="{StaticResource ToolButton}" Content="▼" Click="Down_Click" ToolTip="{local:Tr m.down}"/>
+                    <Button Style="{StaticResource ToolButton}" Content="✕" Click="DelCue_Click" ToolTip="{local:Tr m.delCue}"/>
+                    <Button Style="{StaticResource ToolButton}" Content="{local:Tr dep.title}" Click="Depts_Click"/>
+                    <Button Style="{StaticResource ToolButton}" Content="{local:Tr out.title}" Click="Outputs_Click"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Alinhamento -->
+        <DataGrid x:Name="CueGrid" Margin="12,0,12,8"
+                  AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False"
+                  CanUserSortColumns="False" CanUserReorderColumns="False" CanUserResizeColumns="True"
+                  SelectionMode="Extended" RowStyle="{StaticResource CueRow}"
+                  EnableRowVirtualization="True" VirtualizingPanel.ScrollUnit="Pixel"
+                  >
+            <DataGrid.ContextMenu>
+                <ContextMenu>
+                    <MenuItem Header="{local:Tr m.gotoSel}" Click="GotoSel_Click"/>
+                    <Separator/>
+                    <MenuItem Header="{local:Tr m.insertCue}" Click="InsertCue_Click"/>
+                    <MenuItem Header="{local:Tr m.addCue}" Click="AddCue_Click"/>
+                    <MenuItem Header="{local:Tr m.dupCue}" Click="DupCue_Click"/>
+                    <MenuItem Header="{local:Tr m.delCue}" Click="DelCue_Click"/>
+                </ContextMenu>
+            </DataGrid.ContextMenu>
+        </DataGrid>
+    </DockPanel>
+</Window>
