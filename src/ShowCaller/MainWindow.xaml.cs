@@ -148,6 +148,9 @@ public partial class MainWindow : Window
         _wrapStyle = new Style(typeof(TextBlock));
         _wrapStyle.Setters.Add(new Setter(TextBlock.TextWrappingProperty, TextWrapping.Wrap));
         _wrapStyle.Setters.Add(new Setter(TextBlock.VerticalAlignmentProperty, VerticalAlignment.Center));
+        // linhas da tabela nunca ficam gigantes: texto longo é cortado com "…" (vê-se tudo ao editar)
+        _wrapStyle.Setters.Add(new Setter(TextBlock.MaxHeightProperty, 80.0));
+        _wrapStyle.Setters.Add(new Setter(TextBlock.TextTrimmingProperty, TextTrimming.CharacterEllipsis));
 
         _editStyle = new Style(typeof(TextBox));
         _editStyle.Setters.Add(new Setter(TextBox.BackgroundProperty, FindResource("Panel2")));
@@ -194,7 +197,7 @@ public partial class MainWindow : Window
             Header = header,
             Binding = new Binding(path) { Mode = readOnly ? BindingMode.OneWay : BindingMode.TwoWay, UpdateSourceTrigger = UpdateSourceTrigger.LostFocus },
             Width = new DataGridLength(width, unit == GridUnitType.Star ? DataGridLengthUnitType.Star : DataGridLengthUnitType.Pixel),
-            MinWidth = unit == GridUnitType.Star ? 40 : width, // colunas fixas não encolhem
+            MinWidth = unit == GridUnitType.Star ? 110 : width, // colunas não encolhem até ficarem ilegíveis
             IsReadOnly = readOnly,
             ElementStyle = style ?? _wrapStyle,
             EditingElementStyle = _editStyle,

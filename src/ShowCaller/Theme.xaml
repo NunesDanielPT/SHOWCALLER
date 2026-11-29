@@ -155,12 +155,6 @@
         </Setter>
     </Style>
 
-    <!-- Data: caixa de texto do DatePicker também escura -->
-    <Style TargetType="DatePickerTextBox">
-        <Setter Property="Background" Value="{StaticResource Panel2}"/>
-        <Setter Property="Foreground" Value="{StaticResource Text}"/>
-        <Setter Property="CaretBrush" Value="{StaticResource Text}"/>
-    </Style>
 
     <!-- Botões -->
     <Style TargetType="Button">
