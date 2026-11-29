@@ -4,7 +4,7 @@
         xmlns:local="clr-namespace:ShowCaller"
         Style="{StaticResource DarkWindow}"
         Title="SHOWCALLER" Width="1500" Height="900" MinWidth="1000" MinHeight="600"
-        WindowStartupLocation="CenterScreen"
+        WindowStartupLocation="CenterScreen" WindowState="Maximized"
         Icon="pack://application:,,,/Assets/showcaller.ico">
     <DockPanel>
         <!-- Menu -->

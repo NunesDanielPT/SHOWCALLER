@@ -198,8 +198,12 @@ public partial class MainWindow : Window
         cols.Add(TextCol(Loc.T("col.projected"), nameof(Cue.ProjectedText), 72, readOnly: true, style: _dimStyle));
         cols.Add(TextCol("Δ", nameof(Cue.DeltaText), 66, readOnly: true, style: _deltaStyle));
         cols.Add(TextCol(Loc.T("col.duration"), nameof(Cue.DurationText), 72));
-        cols.Add(TextCol(Loc.T("col.title"), nameof(Cue.Title), 2.2, GridUnitType.Star));
-        cols.Add(TextCol(Loc.T("col.speaker"), nameof(Cue.Speaker), 1.1, GridUnitType.Star));
+        var titleCol = TextCol(Loc.T("col.title"), nameof(Cue.Title), 2.2, GridUnitType.Star);
+        titleCol.MinWidth = 180;
+        cols.Add(titleCol);
+        var speakerCol = TextCol(Loc.T("col.speaker"), nameof(Cue.Speaker), 1.1, GridUnitType.Star);
+        speakerCol.MinWidth = 120;
+        cols.Add(speakerCol);
 
         foreach (var d in _show.Departments)
         {
