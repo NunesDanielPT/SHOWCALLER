@@ -79,6 +79,8 @@ public partial class MainWindow : Window
         UpdateTitle();
         ApplyScriptPanel();
         CueGrid.SelectionChanged += (_, _) => UpdateScriptPanel();
+        // linha vazia no fim da tabela: escrever nela cria logo a cue seguinte
+        CueGrid.InitializingNewItem += OnNewCueRow;
     }
 
     private async Task OnLoadedAsync()
@@ -532,6 +534,19 @@ public partial class MainWindow : Window
     }
 
     private void AddCue_Click(object sender, RoutedEventArgs e) => AddCue();
+
+    /// <summary>Nova cue criada na linha vazia do fim: número seguinte, hora e duração a partir da anterior.</summary>
+    private void OnNewCueRow(object? sender, InitializingNewItemEventArgs e)
+    {
+        if (e.NewItem is not Cue c) return;
+        var prev = _show.Cues.LastOrDefault(x => !ReferenceEquals(x, c));
+        c.Number = _show.NextCueNumber();
+        if (prev is not null)
+        {
+            c.Duration = prev.Duration;
+            if (prev.PlannedStart is { } ps) c.PlannedStart = ps + prev.Duration;
+        }
+    }
 
     private void InsertCue_Click(object sender, RoutedEventArgs e)
     {

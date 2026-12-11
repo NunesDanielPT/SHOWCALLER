@@ -174,7 +174,7 @@
                 <ColumnDefinition x:Name="ScriptCol" Width="380"/>
             </Grid.ColumnDefinitions>
         <DataGrid x:Name="CueGrid" Grid.Column="0"
-                  AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False"
+                  AutoGenerateColumns="False" CanUserAddRows="True" CanUserDeleteRows="False"
                   CanUserSortColumns="False" CanUserReorderColumns="False" CanUserResizeColumns="True"
                   SelectionMode="Extended" RowStyle="{StaticResource CueRow}"
                   EnableRowVirtualization="True" VirtualizingPanel.ScrollUnit="Pixel"
